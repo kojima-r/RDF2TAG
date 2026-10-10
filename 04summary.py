@@ -12,14 +12,16 @@ and tallies:
     - how many rows got a non-empty doc1 / doc2 (join hit rate)
     - average length of non-empty doc1 / doc2 strings
 
-Writes a human-readable report to summary04.txt (per-file stats + totals).
+Writes a human-readable report to summaries/<dataset>/summary04.txt (per-file stats +
+totals).
 """
+import argparse
 import os
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-IN_DIR = "data03"
-OUT_FILE = "summary04.txt"
+STAGE_DIR = "data03"
+SUMMARY_DIR = "summaries"
 
 
 def process_file(in_path):
@@ -69,14 +71,23 @@ def process_file(in_path):
 
 
 def main():
-    in_files = sorted(f for f in os.listdir(IN_DIR) if f.endswith('.tag.tsv'))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True, help="dataset name, e.g. 'chembl'")
+    args = parser.parse_args()
+
+    in_dir = os.path.join(STAGE_DIR, args.dataset)
+    out_dir = os.path.join(SUMMARY_DIR, args.dataset)
+    os.makedirs(out_dir, exist_ok=True)
+    out_file = os.path.join(out_dir, "summary04.txt")
+
+    in_files = sorted(f for f in os.listdir(in_dir) if f.endswith('.tag.tsv'))
     if not in_files:
-        print(f"No .tag.tsv files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .tag.tsv files found in {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
-    in_paths = [os.path.join(IN_DIR, name) for name in in_files]
+    in_paths = [os.path.join(in_dir, name) for name in in_files]
     max_workers = min(len(in_paths), os.cpu_count() or 1)
-    print(f"Summarizing {len(in_paths)} files in {IN_DIR}/ with {max_workers} workers...", file=sys.stderr)
+    print(f"Summarizing {len(in_paths)} files in {in_dir}/ with {max_workers} workers...", file=sys.stderr)
 
     results = []
     with ProcessPoolExecutor(max_workers=max_workers) as pool:
@@ -109,8 +120,8 @@ def main():
     def avg(total, count):
         return (total / count) if count else 0.0
 
-    with open(OUT_FILE, 'w', encoding='utf-8') as out:
-        out.write(f"Summary of {IN_DIR}/ ({len(results)} files)\n")
+    with open(out_file, 'w', encoding='utf-8') as out:
+        out.write(f"Summary of {in_dir}/ ({len(results)} files)\n")
         out.write("=" * 60 + "\n\n")
 
         for r in results:
@@ -140,7 +151,7 @@ def main():
         out.write(f"  both non-empty: {total_both} ({pct(total_both, total_lines):.1f}%)\n")
         out.write(f"  neither: {total_neither} ({pct(total_neither, total_lines):.1f}%)\n")
 
-    print(f"Wrote {OUT_FILE}", file=sys.stderr)
+    print(f"Wrote {out_file}", file=sys.stderr)
     print("Done.", file=sys.stderr)
 
 

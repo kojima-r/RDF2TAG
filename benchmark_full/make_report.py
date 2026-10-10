@@ -1,12 +1,17 @@
 #!/usr/bin/env python3
 """Build benchmark_full/report.html from results/results_openbiolink.jsonl,
-results/results_data03.jsonl, and the per-(dataset, split) stats.json files
-written by splits.py / data_prep_data03.py.
+results/results_<dataset>.jsonl (one per RDF Portal dataset carried through
+data_prep_data03.py -- see 00download.py / rdfportal_registry.py at the repo
+root), and the per-(dataset, split) stats.json files written by splits.py /
+data_prep_data03.py.
 
 Unlike ../benchmark/'s make_report.py, there is no pilot-scale section here --
-this project only ever runs at full dataset scale, so the report is just the
-two datasets' full-scale results side by side, each split into its own
-(non-comparable-to-the-other-dataset) regime section.
+this project only ever runs at full dataset scale, so the report is OpenBioLink
+(a fixed external reference dataset, exhaustive 1-vs-all regime) plus one
+section per RDF Portal dataset that has been run through the pipeline
+(negative-sampling regime, not numerically comparable to OpenBioLink's -- see
+the note above that section), discovered automatically rather than hardcoded,
+so this script needs no changes as more datasets are added.
 """
 import datetime
 import html
@@ -19,11 +24,25 @@ import sys
 
 import torch
 
-RESULTS_PATHS = {
-    'openbiolink': 'results/results_openbiolink.jsonl',
-    'data03': 'results/results_data03.jsonl',
-}
 OUT_PATH = "report.html"
+
+
+def discover_rdfportal_datasets():
+    """RDF-Portal-sourced dataset names to report on, other than 'openbiolink' (which is handled
+    separately -- it's a fixed external benchmark, not one of these). A name counts if it has
+    either a data/<name>/ prep directory or a results/results_<name>.jsonl file, so a dataset
+    that's prepped but has no results yet still shows up (0/16 progress) rather than being
+    silently omitted."""
+    names = set()
+    if os.path.isdir('data'):
+        names.update(d for d in os.listdir('data')
+                      if d != 'openbiolink' and os.path.isdir(os.path.join('data', d)))
+    if os.path.isdir('results'):
+        for f in os.listdir('results'):
+            m = re.match(r'^results_(.+)\.jsonl$', f)
+            if m and m.group(1) != 'openbiolink':
+                names.add(m.group(1))
+    return sorted(names)
 
 SPLITS = ["random", "random_clean"]
 SPLIT_LABEL = {"random": "Random 80/10/10", "random_clean": "Random + leakage removal"}
@@ -67,8 +86,9 @@ GLOSSARY_HTML = """
       model would be unfairly penalized for ranking one correct answer above another.
       <strong>Exhaustive</strong> = filtered ranking against every entity in the dataset (used for
       OpenBioLink, 180,992 entities: exact). <strong>Sampled</strong> = filtered ranking against the
-      true answer plus a random subset of other entities, an approximation used for data03 because
-      ranking against all ~84M entities on every test triple is computationally infeasible.</dd>
+      true answer plus a random subset of other entities, an approximation used for large RDF Portal
+      datasets (e.g. chembl, ~84M entities) because ranking against every entity on every test
+      triple is computationally infeasible at that scale.</dd>
     <dt id="gloss-rank">Rank</dt>
     <dd>$\\text{rank} = 1 + (\\text{number of remaining candidates scoring strictly higher than the
       true entity})$. Ties are broken optimistically (in the true entity's favor).</dd>
@@ -91,14 +111,15 @@ GLOSSARY_HTML = """
       over <em>every</em> entity as a candidate at once:
       $$ \\mathcal{L}(h,r,t) = -\\log \\frac{\\exp f(h,r,t)}{\\sum_{t' \\in \\mathcal{E}} \\exp f(h,r,t')} $$
       where $\\mathcal{E}$ is the full entity set. Only tractable when $|\\mathcal{E}|$ is small
-      enough to fit in one softmax &mdash; used here for OpenBioLink's 180,992 entities, not for
-      data03's ~84M.</dd>
+      enough to fit in one softmax &mdash; used here for OpenBioLink's 180,992 entities, not for the
+      much larger RDF Portal datasets (e.g. chembl, ~84M entities).</dd>
     <dt id="gloss-negsamp">Negative sampling</dt>
     <dd>Instead of scoring every entity, only the true answer plus a small random sample of
       "negative" (assumed-false) entities are scored, and the same style of loss is computed over
       just that small set:
       $$ \\mathcal{L}(h,r,t) = -\\log \\frac{\\exp f(h,r,t)}{\\exp f(h,r,t) + \\sum_{t'_i \\in \\text{negatives}} \\exp f(h,r,t'_i)} $$
-      the standard trick for graphs too large for the LCWA loss above. Used here for data03.</dd>
+      the standard trick for graphs too large for the LCWA loss above. Used here for the RDF Portal
+      datasets.</dd>
     <dt>Epoch / batch size / learning rate (lr) / weight decay</dt>
     <dd>An <strong>epoch</strong> is one full pass over the training triples. <strong>Batch
       size</strong> is how many triples are processed together per gradient-update step.
@@ -132,7 +153,8 @@ GLOSSARY_HTML = """
   <dl class="gloss">
     <dt id="gloss-oom">OOM (out of memory)</dt>
     <dd>Shorthand for the GPU running out of memory and the training process crashing. See "Memory /
-      OOM-avoidance settings" below for how this was avoided at data03's ~84M-entity scale.</dd>
+      OOM-avoidance settings" below for how this was avoided at chembl's ~84M-entity scale (the
+      largest RDF Portal dataset run through this pipeline so far).</dd>
     <dt id="gloss-sparse">Sparse gradient</dt>
     <dd>Normally, updating even one row of a huge embedding table still touches the gradient and
       optimizer state for the <em>whole</em> table. A "sparse" embedding only touches the handful of
@@ -142,7 +164,7 @@ GLOSSARY_HTML = """
     <dd>The Adam optimizer keeps two extra running-average numbers ("moments" of the gradient and its
       square) per parameter, on top of the parameter itself, so its memory footprint is roughly
       3&times; the raw parameter count. <strong>SparseAdam</strong> is the sparse-gradient-compatible
-      version, used here for data03's entity table.</dd>
+      version, used here for the RDF Portal datasets' entity tables.</dd>
   </dl>
 </section>
 """
@@ -195,7 +217,7 @@ MODELS_HTML = """
     as a single shared linear layer &mdash; a time-boxed simplification of the paper's two-layer MLP
     per component (see Limitations below).</td></tr>
   <tr><th>Embedding dimension</th><td>OpenBioLink: dim=200 (matching common KGE-literature settings,
-    e.g. the LibKGE table cited above). data03: dim=60 &mdash; see the memory note below.
+    e.g. the LibKGE table cited above). RDF Portal datasets: dim=60 &mdash; see the memory note below.
     ComplEx/RotatE split their dim into real+imaginary halves either way.</td></tr>
 </table>
 """
@@ -334,21 +356,30 @@ def progress_str(results, dataset):
 
 
 def main():
-    ob_results = load_results(RESULTS_PATHS['openbiolink'])
-    d3_results = load_results(RESULTS_PATHS['data03'])
+    ob_results = load_results('results/results_openbiolink.jsonl')
     ob_stats = load_stats('openbiolink')
-    d3_stats = load_stats('data03')
-
     ob_sample = next((r for k, r in ob_results.items() if k[0] == 'openbiolink'), None)
     ob_cfg = ob_sample['config'] if ob_sample else {}
-    d3_sample = next((r for k, r in d3_results.items() if k[0] == 'data03'), None)
-    d3_cfg = d3_sample['config'] if d3_sample else {}
+
+    rdf_names = discover_rdfportal_datasets()
+    rdf_results = {name: load_results(os.path.join('results', f'results_{name}.jsonl')) for name in rdf_names}
+    rdf_stats = {name: load_stats(name) for name in rdf_names}
+    # Every RDF-Portal-sourced dataset is run with the SAME hparams (see run_data03.py's HPARAMS --
+    # shared across datasets by design, so the grid stays one apples-to-apples protocol rather than
+    # per-dataset tuning), so any one dataset's sample config documents them all.
+    d3_cfg = {}
+    for name in rdf_names:
+        sample = next((r for k, r in rdf_results[name].items() if k[0] == name), None)
+        if sample:
+            d3_cfg = sample['config']
+            break
 
     ob_candidate_tooltip = ("Ranked against ALL 180,992 entities in the dataset; other known-true "
                              "answers to the same query are removed from the candidate pool first "
                              "(\"filtered\") -- see Glossary.")
     d3_candidate_tooltip = ("Ranked against the true answer plus a random sample of other entities "
-                             "(not all ~84M); other known-true answers within that sample are removed "
+                             "(not the dataset's full entity set, which can run into the tens of "
+                             "millions); other known-true answers within that sample are removed "
                              "first (\"filtered\") -- an approximation, see Glossary and the note "
                              "above this section.")
 
@@ -363,16 +394,44 @@ def main():
         </section>
         """)
 
-    d3_sections = []
-    for split in SPLITS:
-        d3_sections.append(f"""
-        <section class="combo">
-          <h3>{html.escape(SPLIT_LABEL[split])}</h3>
-          {stats_table_html(d3_stats, 'data03', split)}
-          {results_table_html(d3_results, 'data03', split, candidate_label="sampled filtered",
-                               candidate_tooltip=d3_candidate_tooltip)}
+    rdf_index_rows = []
+    rdf_sections = []
+    for name in rdf_names:
+        results = rdf_results[name]
+        stats = rdf_stats[name]
+        n_done = sum(1 for k in results if k[0] == name)
+        n_total = len(SPLITS) * len(MODEL_ORDER)
+        rdf_index_rows.append(
+            f"<tr><td><a href=\"#ds-{html.escape(name)}\">{html.escape(name)}</a></td>"
+            f"<td>{n_done} / {n_total}</td></tr>"
+        )
+
+        split_sections = []
+        for split in SPLITS:
+            split_sections.append(f"""
+            <section class="combo">
+              <h4>{html.escape(SPLIT_LABEL[split])}</h4>
+              {stats_table_html(stats, name, split)}
+              {results_table_html(results, name, split, candidate_label="sampled filtered",
+                                   candidate_tooltip=d3_candidate_tooltip)}
+            </section>
+            """)
+        rdf_sections.append(f"""
+        <section class="dataset-block" id="ds-{html.escape(name)}">
+          <h3>{html.escape(name)}</h3>
+          {''.join(split_sections)}
         </section>
         """)
+
+    rdf_index_html = (
+        "<table class=\"index-table\"><thead><tr><th>dataset</th><th>runs completed</th></tr></thead>"
+        f"<tbody>{''.join(rdf_index_rows)}</tbody></table>"
+        if rdf_index_rows else
+        "<p class=\"muted\">No RDF Portal datasets have been carried through data_prep_data03.py yet -- "
+        "run <code>00download.py --dataset &lt;name&gt;</code> (or <code>--all</code>) at the repo root, "
+        "then the 00-04 pipeline, then <code>data_prep_data03.py --dataset &lt;name&gt; --stage all</code> "
+        "and <code>run_data03.py --dataset &lt;name&gt;</code> here.</p>"
+    )
 
     gpu_name = torch.cuda.get_device_name(0) if torch.cuda.is_available() else "CPU"
     gpu_count = torch.cuda.device_count() if torch.cuda.is_available() else 0
@@ -415,6 +474,18 @@ def main():
   h1 {{ font-size: 24px; margin: 0 0 4px; }}
   h2 {{ font-size: 18px; margin: 40px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }}
   h3 {{ font-size: 15px; margin: 0 0 10px; color: var(--text); }}
+  h4 {{ font-size: 13px; margin: 0 0 8px; color: var(--text2); font-weight: 600; }}
+  section.dataset-block {{
+    border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px;
+  }}
+  section.dataset-block h3 {{ font-size: 16px; }}
+  table.index-table {{
+    width: 100%; max-width: 420px; border-collapse: collapse; font-size: 12.5px; margin: 8px 0 20px;
+  }}
+  table.index-table th, table.index-table td {{
+    text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--border);
+  }}
+  table.index-table th {{ color: var(--muted); font-weight: 600; }}
   .subtitle {{ color: var(--text2); margin-bottom: 8px; }}
   .muted {{ color: var(--muted); }}
   section.combo {{
@@ -465,7 +536,8 @@ def main():
   method run against the FULL dataset (no subsampling) for both datasets.<br>
   Generated {generated_at}{f' &middot; rev {rev}' if rev else ''}</div>
   <div class="progress">OpenBioLink runs completed: {progress_str(ob_results, 'openbiolink')}
-    &nbsp;|&nbsp; data03 runs completed: {progress_str(d3_results, 'data03')}</div>
+    &nbsp;|&nbsp; RDF Portal datasets: {len(rdf_names)}
+    ({sum(1 for n in rdf_names for k in rdf_results[n] if k[0] == n)} / {len(rdf_names) * len(SPLITS) * len(MODEL_ORDER)} total runs completed)</div>
 
   {GLOSSARY_HTML}
 
@@ -476,14 +548,21 @@ def main():
   (different library, hyperparameters, possibly different train/test split).</p>
   {''.join(ob_sections)}
 
-  <h2>data03 (full 261,167,578 edges / ~84M entities, <a href="#gloss-negsamp">negative-sampling</a> regime)</h2>
-  <p class="muted"><strong>These numbers are NOT numerically comparable</strong> to the OpenBioLink
-  table above: different candidate-pool size (sampled, not exhaustive), different training
-  objective (negative sampling, not full softmax), and final test metrics are computed on a
+  <h2>RDF Portal datasets (full-scale, <a href="#gloss-negsamp">negative-sampling</a> regime)</h2>
+  <p class="muted">One section per dataset downloaded from
+  <a href="https://rdfportal.org/pub/ntriples/">rdfportal.org</a> and carried through the 00-04
+  pipeline at the repo root (see <code>00download.py</code> / <code>rdfportal_registry.py</code>)
+  -- chembl was the first full run this pipeline was built and validated against; every other name
+  below went through the identical, unmodified pipeline and grid.
+  <strong>These numbers are NOT numerically comparable</strong> to the OpenBioLink table above:
+  different candidate-pool size (sampled, not exhaustive), different training objective (negative
+  sampling, not full softmax), and final test metrics are computed on a
   {d3_cfg.get('test_subsample_size', 'N')}-triple random subsample of the full test set rather
-  than all of it, for wall-time reasons at this scale (see train_eval_ns.py). Use this section to
-  compare the 8 methods against EACH OTHER on data03, not against the OpenBioLink section.</p>
-  {''.join(d3_sections)}
+  than all of it, for wall-time reasons at this scale (see train_eval_ns.py). Use each dataset's
+  section to compare the 8 methods against EACH OTHER on that dataset, not against the OpenBioLink
+  section or against a different dataset here (different graphs, different difficulty).</p>
+  {rdf_index_html}
+  {''.join(rdf_sections)}
 
   <h2>Detailed experimental settings</h2>
 
@@ -498,16 +577,21 @@ def main():
       recombined into one pool (see <code>data_prep_openbiolink.py</code>) and re-split by this
       project's own random/random_clean methodology below, rather than using pykeen's original
       split, so both datasets go through the identical split code.</td></tr>
-    <tr><th>data03</th><td>ALL 261,167,578 edges of columns 4-6 of <code>data03/*.tag.tsv</code>
+    <tr><th>RDF Portal datasets</th><td>Every dataset in the "RDF Portal datasets" section above is
+      ALL edges of columns 4-6 of that dataset's <code>data03/&lt;name&gt;/*.tag.tsv</code>
       (node1 text / relation text / node2 text -- i.e. one (head, relation, tail)
-      <a href="#gloss-triple">triple</a> per row, same shape as OpenBioLink above). These triples
-      come from <strong>ChEMBL</strong> (a public database of bioactive drug-like molecules and
-      their biological targets), originally published as <strong>RDF</strong> (the Resource
-      Description Framework, the standard subject&ndash;predicate&ndash;object triple format for
-      linked data) and converted into this triple form by this repository's own 00-04 pipeline. No
-      hub-sampling or subsetting of any kind is applied -- see <code>data_prep_data03.py</code> for
-      the 5-stage streaming extraction pipeline that makes this tractable without ever loading the
-      full 261M-row pool into memory at once.</td></tr>
+      <a href="#gloss-triple">triple</a> per row, same shape as OpenBioLink above), no hub-sampling
+      or subsetting of any kind. These come from <strong>RDF</strong> (the Resource Description
+      Framework, the standard subject&ndash;predicate&ndash;object triple format for linked data)
+      dumps published at <a href="https://rdfportal.org/pub/ntriples/">rdfportal.org</a> and
+      converted into this triple form by this repository's own 00-04 pipeline (see
+      <code>00download.py</code> at the repo root for the downloader/crawler and
+      <code>data_prep_data03.py</code> for the 5-stage streaming vocabulary/split extraction that
+      makes this tractable without ever loading a dataset's full triple pool into memory at once).
+      <strong>chembl</strong> (a public database of bioactive drug-like molecules and their
+      biological targets; 261,167,578 edges) was the first dataset run through this pipeline and
+      is used as the running numerical example throughout this settings section; see each
+      dataset's own stats table above for its actual entity/relation/triple counts.</td></tr>
   </table>
 
   <h3>Train/valid/test split strategies</h3>
@@ -515,8 +599,9 @@ def main():
     <tr><th>random</th><td>Plain <a href="#gloss-split">random 80/10/10 split</a> of each dataset's
       triple pool. Any valid/test triple whose head, relation, or tail does not appear anywhere in
       train is moved INTO train instead (repeated to a fixed point for OpenBioLink; one greedy pass
-      for data03, sufficient given how sparse it is -- see splits.py / data_prep_data03.py stage4)
-      -- see Glossary &rarr; <a href="#gloss-inductive">Inductive-safety fix-up</a>.</td></tr>
+      for the RDF Portal datasets, sufficient given how sparse they are -- see splits.py /
+      data_prep_data03.py stage4) -- see Glossary &rarr;
+      <a href="#gloss-inductive">Inductive-safety fix-up</a>.</td></tr>
     <tr><th>random_clean (random + leakage removal)</th><td>Starts from the exact same random
       80/10/10 assignment above, then removes from train every triple (h, r, t) whose <em>node
       pair</em> (h, t), in EITHER direction, also appears in valid or test -- i.e. both
@@ -544,7 +629,7 @@ def main():
       (patience={ob_cfg.get('patience', 'n/a')} checkpoints,
       eval_every={ob_cfg.get('eval_every', 'n/a')} epochs), best-validation-MRR checkpoint restored
       before final test evaluation.</td></tr>
-    <tr><th>data03 regime</th><td><a href="#gloss-negsamp">Negative-sampling cross-entropy</a> (loss
+    <tr><th>RDF Portal datasets regime</th><td><a href="#gloss-negsamp">Negative-sampling cross-entropy</a> (loss
       formula in the Glossary above): for each training triple, the true answer plus
       {d3_cfg.get('num_neg', 'n/a')} random negatives are scored together (a softmax normalized over
       just that small set), independently for both directions -- the standard approximation to
@@ -561,7 +646,7 @@ def main():
       ranking</a>: for test triple (h,r,t), every OTHER entity e for which (h,r,e) [tail] or (e,r,t)
       [head] is a known true triple in train &cup; valid &cup; test is masked out of the candidate
       scores (all 180,992 entities) before ranking the true entity.</td></tr>
-    <tr><th>data03 (sampled)</th><td>The candidate pool per test triple is the true entity plus
+    <tr><th>RDF Portal datasets (sampled)</th><td>The candidate pool per test triple is the true entity plus
       {d3_cfg.get('num_eval_candidates', 'n/a')} random entities (ranking against all ~84M
       entities is computationally infeasible); any of those random candidates that is itself a
       different known-true answer for the same query is masked, exactly like the exhaustive
@@ -576,7 +661,7 @@ def main():
   <h3 id="oom-section">Memory / <a href="#gloss-oom">OOM</a>-avoidance settings (carried over from
     this same grid's first full-scale run)</h3>
   <ul>
-    <li><strong>data03's ~84M entities</strong> would need ~270GB of GPU memory for a dense
+    <li><strong>chembl's ~84M entities</strong> (the largest RDF Portal dataset run through this pipeline so far) would need ~270GB of GPU memory for a dense
       embedding table + plain Adam even at dim=200 (param + grad + 2 Adam "moments", each
       num_entities&times;dim -- see Glossary &rarr; <a href="#gloss-adam">Adam / SparseAdam</a>).
       Fix: the large entity-embedding tables use PyTorch
@@ -584,13 +669,13 @@ def main():
       through <code>torch.optim.SparseAdam</code>, with relation tables and any dense sub-layers
       (ConvE's conv towers, MoS's gate/projection) kept on plain Adam -- see
       <code>train_eval_ns.py</code>'s <code>make_optimizers()</code>. Measured peak at
-      dim=60/batch_size=8192/num_neg=50 across all 8 models: ~62GB, which is why data03 uses dim=60
+      dim=60/batch_size=8192/num_neg=50 across all 8 models: ~62GB, which is why RDF Portal datasets use dim=60
       rather than OpenBioLink's dim=200.</li>
     <li><strong>DistMult-MoS/RESCAL-MoS score every candidate K=4 times</strong> (one
       (batch, K, num_candidates) tensor per direction instead of (batch, num_candidates)) --
       roughly 4x the peak activation memory of every other model at the same batch size. Fix:
       these two models use a quarter of the other models' batch size on OpenBioLink
-      (<code>MOS_BATCH_SIZE</code> in run_openbiolink.py); data03's per-row sampled-candidate
+      (<code>MOS_BATCH_SIZE</code> in run_openbiolink.py); the RDF Portal datasets' per-row sampled-candidate
       scoring is small enough regardless (num_eval_candidates=
       {d3_cfg.get('num_eval_candidates', 'n/a')} vs OpenBioLink's 180,992) that this isn't
       needed there.</li>
@@ -608,7 +693,7 @@ def main():
       <a href="#gloss-oom">OOM</a> on a later, otherwise-unremarkable combo purely from accumulated
       reservation. Fix: <code>torch.cuda.empty_cache()</code> after every combo in both trainers'
       <code>run()</code> functions.</li>
-    <li><strong>data03's dataset bundle</strong> (train/valid/test tensors + the known-true filter
+    <li><strong>Each RDF Portal dataset's dataset bundle</strong> (train/valid/test tensors + the known-true filter
       dicts) takes minutes to build at this scale -- loaded ONCE per (dataset, split) and reused
       across all 8 models in that split's run (<code>run_data03.py</code> /
       <code>load_dataset_bundle()</code>), not reloaded per model.</li>
@@ -633,7 +718,7 @@ def main():
       a dataset rather than individually tuned per model, by design (apples-to-apples comparison
       under one protocol) -- absolute numbers should not be compared to each model's own tuned
       numbers in its original paper.</li>
-    <li>data03's evaluation is a sampled approximation (see above), not exact filtered ranking;
+    <li>The RDF Portal datasets' evaluation is a sampled approximation (see above), not exact filtered ranking;
       OpenBioLink's is exact. The two datasets' numbers are not on the same scale for that reason,
       independent of the dataset content itself.</li>
     <li>DistMult-MoS / RESCAL-MoS use a simplified single-linear-layer f_k instead of the KGE-MoS

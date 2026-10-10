@@ -1,20 +1,21 @@
 #!/usr/bin/env python3
-"""Full-scale grid runner for data03 (all ~261M edges, see
-data_prep_data03.py), using the negative-sampling trainer + sampled-ranking
-evaluator (train_eval_ns.py) instead of run_openbiolink.py's 1-vs-all softmax
-path -- data03's entity count (~84M, see data/data03/entity2id.tsv) makes a
-(batch, num_entities) score matrix intractable the way it is for
-openbiolink's 180,992 entities.
+"""Full-scale ("data03-style") grid runner for any RDF Portal dataset that has been carried
+through data_prep_data03.py, using the negative-sampling trainer + sampled-ranking evaluator
+(train_eval_ns.py) instead of run_openbiolink.py's 1-vs-all softmax path -- entity counts in the
+tens of millions (e.g. chembl, this pipeline's first full run, at ~84M) make a
+(batch, num_entities) score matrix intractable the way it is for openbiolink's 180,992 entities.
+The script name is historical (chembl's original directory was data03/); it now runs for any
+--dataset.
 
-Prerequisite: data/data03/{entity2id,relation2id}.tsv and
-data/data03/<split>/{train,valid,test}.tsv must already exist -- run
-`python3 data_prep_data03.py --stage all` first (safe to re-run; every stage
+Prerequisite: data/<dataset>/{entity2id,relation2id}.tsv and
+data/<dataset>/<split>/{train,valid,test}.tsv must already exist -- run
+`python3 data_prep_data03.py --dataset <dataset> --stage all` first (safe to re-run; every stage
 skips work it already finished). This script does NOT invoke data_prep_data03
 itself, so a data-prep failure/interruption never silently corrupts an
 in-progress training grid's results file.
 
 Same resumable-append pattern as run_openbiolink.py: results are appended to
---results-path (default: results/results_data03.jsonl), one line
+--results-path (default: results/results_<dataset>.jsonl), one line
 per finished (dataset, split, model), safe to interrupt/resume -- a combo
 already present there is skipped.
 
@@ -32,9 +33,6 @@ import time
 
 from models import MODEL_REGISTRY
 import train_eval_ns
-
-DEFAULT_RESULTS_PATH = "results/results_data03.jsonl"
-DEFAULT_DATASET = "data03"
 
 SPLITS = ["random", "random_clean"]
 MODELS = list(MODEL_REGISTRY.keys())
@@ -82,29 +80,34 @@ def load_done(results_path):
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument('--dataset', default=DEFAULT_DATASET)
+    parser.add_argument('--dataset', required=True,
+                         help="dataset name, e.g. 'chembl' -- reads data/<dataset>/, see data_prep_data03.py")
     parser.add_argument('--splits', nargs='+', default=SPLITS)
     parser.add_argument('--models', nargs='+', default=MODELS, choices=MODELS)
-    parser.add_argument('--results-path', default=DEFAULT_RESULTS_PATH)
+    parser.add_argument('--results-path', default=None,
+                         help="default: results/results_<dataset>.jsonl")
     parser.add_argument('--device', default=train_eval_ns.DEVICE)
     for key, default in HPARAMS.items():
         parser.add_argument(f"--{key.replace('_', '-')}", type=type(default) if default is not None else str,
                              default=default)
     args = parser.parse_args()
 
+    if args.results_path is None:
+        args.results_path = os.path.join("results", f"results_{args.dataset}.jsonl")
+
     hparams = {k: getattr(args, k) for k in HPARAMS}
 
     entity2id_path = os.path.join("data", args.dataset, "entity2id.tsv")
     if not os.path.exists(entity2id_path):
-        print(f"[data03] {entity2id_path} not found -- run "
-              f"`python3 data_prep_data03.py --stage all` first.", file=sys.stderr)
+        print(f"[{args.dataset}] {entity2id_path} not found -- run "
+              f"`python3 data_prep_data03.py --dataset {args.dataset} --stage all` first.", file=sys.stderr)
         sys.exit(1)
 
     os.makedirs(os.path.dirname(args.results_path), exist_ok=True)
     done = load_done(args.results_path)
     combos = [(args.dataset, s, m) for s in args.splits for m in args.models]
     todo = [c for c in combos if c not in done]
-    print(f"[data03] {len(done)}/{len(combos)} combos already done, {len(todo)} to run "
+    print(f"[{args.dataset}] {len(done)}/{len(combos)} combos already done, {len(todo)} to run "
           f"(hparams={hparams}, device={args.device})", file=sys.stderr)
 
     # Bundle-loading knobs (val_subsample_size/test_subsample_size/filter_source)
@@ -123,7 +126,7 @@ def main():
     for (dataset, split), model_names in todo_by_split.items():
         split_dir = os.path.join("data", dataset, split)
         if not os.path.exists(os.path.join(split_dir, "train.tsv")):
-            print(f"[data03] skipping {dataset}/{split} ({len(model_names)} models): "
+            print(f"[{args.dataset}] skipping {dataset}/{split} ({len(model_names)} models): "
                   f"{split_dir}/train.tsv missing (data_prep_data03.py stage for this split not "
                   f"finished yet)", file=sys.stderr)
             continue
@@ -132,7 +135,7 @@ def main():
               f"for {len(model_names)} models ===", file=sys.stderr)
         t_load = time.time()
         bundle = train_eval_ns.load_dataset_bundle(dataset, split, **bundle_kwargs)
-        print(f"[data03] bundle loaded in {(time.time()-t_load)/60:.1f} min "
+        print(f"[{args.dataset}] bundle loaded in {(time.time()-t_load)/60:.1f} min "
               f"(num_entities={bundle['num_entities']:,}, num_train={bundle['train'].shape[0]:,})",
               file=sys.stderr)
 
@@ -157,7 +160,7 @@ def main():
 
         del bundle
 
-    print(f"\n[data03] grid finished: {n_run} runs in "
+    print(f"\n[{args.dataset}] grid finished: {n_run} runs in "
           f"{(time.time() - t_grid_start)/3600:.2f}h total", file=sys.stderr)
 
 

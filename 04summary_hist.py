@@ -13,8 +13,9 @@ only per-bin counters are kept, so memory use is independent of file size.
 
 Renders the resulting bin counts as matplotlib bar charts (doc1 and doc2
 side by side, log-scaled y-axis since the bins are extremely skewed) and
-saves them to summary04_hist.png.
+saves them to summaries/<dataset>/summary04_hist.png.
 """
+import argparse
 import os
 import sys
 from collections import Counter
@@ -24,8 +25,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-IN_DIR = "data03"
-OUT_FILE = "summary04_hist.png"
+STAGE_DIR = "data03"
+SUMMARY_DIR = "summaries"
 ZERO_BIN = "zero"
 
 
@@ -92,14 +93,23 @@ def plot_histogram(ax, title, hist, total):
 
 
 def main():
-    in_files = sorted(f for f in os.listdir(IN_DIR) if f.endswith('.tag.tsv'))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True, help="dataset name, e.g. 'chembl'")
+    args = parser.parse_args()
+
+    in_dir = os.path.join(STAGE_DIR, args.dataset)
+    out_dir = os.path.join(SUMMARY_DIR, args.dataset)
+    os.makedirs(out_dir, exist_ok=True)
+    out_file = os.path.join(out_dir, "summary04_hist.png")
+
+    in_files = sorted(f for f in os.listdir(in_dir) if f.endswith('.tag.tsv'))
     if not in_files:
-        print(f"No .tag.tsv files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .tag.tsv files found in {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
-    in_paths = [os.path.join(IN_DIR, name) for name in in_files]
+    in_paths = [os.path.join(in_dir, name) for name in in_files]
     max_workers = min(len(in_paths), os.cpu_count() or 1)
-    print(f"Building histograms for {len(in_paths)} files in {IN_DIR}/ with {max_workers} workers...",
+    print(f"Building histograms for {len(in_paths)} files in {in_dir}/ with {max_workers} workers...",
           file=sys.stderr)
 
     total_lines = 0
@@ -125,14 +135,14 @@ def main():
     fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(16, 6))
     plot_histogram(ax1, "doc1 length histogram", total_doc1_hist, total_lines)
     plot_histogram(ax2, "doc2 length histogram", total_doc2_hist, total_lines)
-    fig.suptitle(f"{IN_DIR}/*.tag.tsv doc length distribution "
+    fig.suptitle(f"{in_dir}/*.tag.tsv doc length distribution "
                  f"({len(in_files)} files, {total_lines} rows, {total_malformed} malformed)\n"
                  f"bins are power-of-two length ranges (chars); '0' is its own bin")
     fig.tight_layout()
-    fig.savefig(OUT_FILE, dpi=150)
+    fig.savefig(out_file, dpi=150)
     plt.close(fig)
 
-    print(f"Wrote {OUT_FILE}", file=sys.stderr)
+    print(f"Wrote {out_file}", file=sys.stderr)
     print("Done.", file=sys.stderr)
 
 

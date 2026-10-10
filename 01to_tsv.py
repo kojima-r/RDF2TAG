@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
-"""Convert N-Triples (*.nt.gz) files in data00/ into 6-column TSV files in data01/.
+"""Convert N-Triples (*.nt.gz) files in data00/<dataset>/ into 6-column TSV files in
+data01/<dataset>/.
 
 Each output line has 6 tab-separated columns:
     1. node1 type   (URI | BLANK | LITERAL)
@@ -12,15 +13,23 @@ Each output line has 6 tab-separated columns:
 Files are streamed line-by-line (gzip decompression + parsing) so the whole
 input is never held in memory at once. Multiple input files are processed in
 parallel worker processes for large-scale execution.
+
+Input files may be nested arbitrarily deep under data00/<dataset>/ (some RDF Portal
+datasets, e.g. pubchem, publish their shards several subdirectories down rather than as
+flat files -- see 00download.py / rdfportal_registry.py). Every *.nt.gz found anywhere
+under the dataset directory is picked up (os.walk), and the relative subdirectory path is
+flattened into the output filename with "__" so files from different subdirectories never
+collide.
 """
+import argparse
 import gzip
 import os
 import re
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-IN_DIR = "data00"
-OUT_DIR = "data01"
+STAGE_IN = "data00"
+STAGE_OUT = "data01"
 
 _ESCAPE_RE = re.compile(r'\\(u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8}|.)', re.DOTALL)
 _ECHAR_MAP = {
@@ -137,8 +146,8 @@ def convert_file(in_path, out_path):
     return in_path, n_lines, n_errors
 
 
-def out_name_for(in_name):
-    base = in_name
+def out_name_for(rel_path):
+    base = rel_path.replace(os.sep, '__')
     if base.endswith('.nt.gz'):
         base = base[:-len('.nt.gz')]
     elif base.endswith('.gz'):
@@ -146,21 +155,35 @@ def out_name_for(in_name):
     return base + '.tsv'
 
 
-def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
+def find_nt_gz_files(in_dir):
+    """Recursively find every *.nt.gz under in_dir, returning paths relative to in_dir."""
+    rel_paths = []
+    for root, _dirs, files in os.walk(in_dir):
+        for name in files:
+            if name.endswith('.nt.gz'):
+                rel_paths.append(os.path.relpath(os.path.join(root, name), in_dir))
+    return sorted(rel_paths)
 
-    in_files = sorted(
-        f for f in os.listdir(IN_DIR)
-        if f.endswith('.nt.gz')
-    )
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True,
+                         help="dataset name, e.g. 'chembl' -- reads data00/<dataset>/, writes data01/<dataset>/")
+    args = parser.parse_args()
+
+    in_dir = os.path.join(STAGE_IN, args.dataset)
+    out_dir = os.path.join(STAGE_OUT, args.dataset)
+    os.makedirs(out_dir, exist_ok=True)
+
+    in_files = find_nt_gz_files(in_dir)
     if not in_files:
-        print(f"No .nt.gz files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .nt.gz files found under {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
     jobs = []
-    for name in in_files:
-        in_path = os.path.join(IN_DIR, name)
-        out_path = os.path.join(OUT_DIR, out_name_for(name))
+    for rel_path in in_files:
+        in_path = os.path.join(in_dir, rel_path)
+        out_path = os.path.join(out_dir, out_name_for(rel_path))
         jobs.append((in_path, out_path))
 
     max_workers = min(len(jobs), os.cpu_count() or 1)

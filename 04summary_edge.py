@@ -24,9 +24,8 @@ import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
 
-IN_DIR = "data03"
-OUT_TXT = "summary04_edge.txt"
-OUT_PNG = "summary04_edge.png"
+STAGE_DIR = "data03"
+SUMMARY_DIR = "summaries"
 DEFAULT_TOP_N = 20
 
 
@@ -60,21 +59,30 @@ def shorten(relation, max_len=70):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True, help="dataset name, e.g. 'chembl'")
     parser.add_argument('--top-n', type=int, default=DEFAULT_TOP_N,
                          help=f"number of most-frequent relations to plot (default: {DEFAULT_TOP_N})")
-    parser.add_argument('--out-txt', default=OUT_TXT, help=f"output text report path (default: {OUT_TXT})")
-    parser.add_argument('--out-png', default=OUT_PNG, help=f"output histogram image path (default: {OUT_PNG})")
+    parser.add_argument('--out-txt', default=None,
+                         help="output text report path (default: summaries/<dataset>/summary04_edge.txt)")
+    parser.add_argument('--out-png', default=None,
+                         help="output histogram image path (default: summaries/<dataset>/summary04_edge.png)")
     args = parser.parse_args()
 
+    in_dir = os.path.join(STAGE_DIR, args.dataset)
+    out_dir = os.path.join(SUMMARY_DIR, args.dataset)
+    os.makedirs(out_dir, exist_ok=True)
+    out_txt = args.out_txt or os.path.join(out_dir, "summary04_edge.txt")
+    out_png = args.out_png or os.path.join(out_dir, "summary04_edge.png")
+
     in_paths = sorted(
-        os.path.join(IN_DIR, f) for f in os.listdir(IN_DIR) if f.endswith('.tag.tsv')
+        os.path.join(in_dir, f) for f in os.listdir(in_dir) if f.endswith('.tag.tsv')
     )
     if not in_paths:
-        print(f"No .tag.tsv files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .tag.tsv files found in {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
     max_workers = min(len(in_paths), os.cpu_count() or 1)
-    print(f"Counting relation frequency in {len(in_paths)} files in {IN_DIR}/ "
+    print(f"Counting relation frequency in {len(in_paths)} files in {in_dir}/ "
           f"with {max_workers} workers...", file=sys.stderr)
 
     total_lines = 0
@@ -97,8 +105,8 @@ def main():
 
     ranked = total_relation_counts.most_common()
 
-    with open(args.out_txt, 'w', encoding='utf-8') as out:
-        out.write(f"Relation (edge type) usage frequency for {IN_DIR}/*.tag.tsv ({len(in_paths)} files)\n")
+    with open(out_txt, 'w', encoding='utf-8') as out:
+        out.write(f"Relation (edge type) usage frequency for {in_dir}/*.tag.tsv ({len(in_paths)} files)\n")
         out.write(f"total rows: {total_lines} (malformed: {total_malformed})\n")
         out.write(f"distinct relations: {len(ranked)}\n")
         out.write("=" * 90 + "\n\n")
@@ -107,7 +115,7 @@ def main():
             pct = 100.0 * count / total_lines if total_lines else 0.0
             out.write(f"{rank:>4}  {count:>12}  {pct:5.1f}%  {relation}\n")
 
-    print(f"Wrote {args.out_txt}", file=sys.stderr)
+    print(f"Wrote {out_txt}", file=sys.stderr)
 
     top = ranked[:args.top_n]
     labels = [shorten(r) for r, _ in top]
@@ -121,15 +129,15 @@ def main():
     ax.set_yticklabels(labels, fontsize=8)
     ax.invert_yaxis()
     ax.set_xlabel("edge count")
-    ax.set_title(f"Top {len(top)} relations by frequency -- {IN_DIR}/*.tag.tsv "
+    ax.set_title(f"Top {len(top)} relations by frequency -- {in_dir}/*.tag.tsv "
                  f"({total_lines} edges total, {len(ranked)} distinct relations)")
     for i, c in enumerate(counts):
         ax.text(c, i, f" {c:,}", va="center", fontsize=7.5)
     fig.tight_layout()
-    fig.savefig(args.out_png, dpi=150)
+    fig.savefig(out_png, dpi=150)
     plt.close(fig)
 
-    print(f"Wrote {args.out_png}", file=sys.stderr)
+    print(f"Wrote {out_png}", file=sys.stderr)
     print("Done.", file=sys.stderr)
 
 

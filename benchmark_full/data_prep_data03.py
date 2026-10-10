@@ -1,11 +1,13 @@
 #!/usr/bin/env python3
-"""Full-scale (all ~261M edges, ~95 *.tag.tsv shards, ~400GB raw) data03
-vocabulary/triple extraction and train/valid/test split. This project only
-ever runs at full dataset scale (see ../benchmark/ for the earlier
-hub-sampled pilot pool and its exploratory production run this one is
-cleanly redoing), so splits.py's plain in-memory random_split is not used
-here -- loading every one of ~261M triples as a Python object doesn't fit
-comfortably alongside everything else running on this box.
+"""Full-scale (every *.tag.tsv shard produced by ../04to_tag3.py for a given --dataset, no
+subsampling) vocabulary/triple extraction and train/valid/test split, generalized to run for any
+dataset that has been carried through the 00-04 RDF Portal pipeline (data03/<dataset>/*.tag.tsv --
+see ../00download.py / ../rdfportal_registry.py). This project only ever runs at full dataset
+scale (see ../benchmark/ for the earlier hub-sampled pilot pool and its exploratory production run
+this one is cleanly redoing), so splits.py's plain in-memory random_split is not used here --
+loading a dataset's full triple set as Python objects doesn't fit comfortably alongside everything
+else running on this box once a dataset gets into the hundreds-of-millions-of-edges range (e.g.
+chembl, this pipeline's first full run, at 261M edges).
 
 Measured on this box (see ../benchmark/'s data_prep_full.py, this script's
 direct predecessor) before committing to the full run: projecting one full
@@ -18,15 +20,15 @@ full 261M-row conversion (stage 3) is ~7 minutes single-threaded and does NOT
 need parallelizing (also sidesteps CPython's copy-on-write blowup from
 forking workers that each touch a many-million-entry dict).
 
-Pipeline (each stage resumable/skippable if its output already exists):
+Pipeline (each stage resumable/skippable if its output already exists), for a given --dataset:
 
   stage1  parallel, per shard: project *.tag.tsv columns 4-6 (v1=head text,
-          v2=relation text, v3=tail text) to data/data03/proj/<shard>.tsv,
+          v2=relation text, v3=tail text) to data/<dataset>/proj/<shard>.tsv,
           and write that shard's OWN distinct entities/relations (already
-          deduped locally) to data/data03/vocab_parts/<shard>.{ent,rel}.txt.
+          deduped locally) to data/<dataset>/vocab_parts/<shard>.{ent,rel}.txt.
   stage2  single pass: external `sort -u` merges+dedupes all per-shard vocab
-          parts into data/data03/{entities,relations}_sorted.txt, then
-          assigns ids by line order -> data/data03/{entity,relation}2id.tsv
+          parts into data/<dataset>/{entities,relations}_sorted.txt, then
+          assigns ids by line order -> data/<dataset>/{entity,relation}2id.tsv
           (same "id\\tlabel" format as splits.py, 0-indexed by sorted order).
   stage3  single-threaded, sequential over shards in a fixed (sorted) order:
           loads the full entity2id/relation2id dicts once, streams every
@@ -34,19 +36,19 @@ Pipeline (each stage resumable/skippable if its output already exists):
           random.Random(seed) advanced once per triple (80/10/10) -- not
           content-hashed, so reproducible only for a fixed shard-processing
           order (fixed by sorted() below) -- and writes
-          data/data03/random/{train,valid,test}.tsv (int-id triples).
+          data/<dataset>/random/{train,valid,test}.tsv (int-id triples).
   stage4  "inductive-safe" cleanup: a single greedy streaming pass over
           valid.tsv+test.tsv that moves any triple referencing an
           entity/relation NOT seen in train into train instead (mirrors
           splits.py's random_split() fixup, but one pass, not iterated to a
-          fixed point -- adequate here since data03 is extremely sparse, so
-          a moved (mostly degree-1) entity essentially never needs a second
-          pass to fully resolve; see build_train_membership()).
+          fixed point -- adequate here since these graphs are extremely
+          sparse, so a moved (mostly degree-1) entity essentially never needs
+          a second pass to fully resolve; see build_train_membership()).
   stage5  random_clean variant: node-pair-leakage removal (same definition
           as splits.py's remove_node_pair_leakage), applied to the stage3/4
-          "random" split's materialized id-triples -> data/data03/random_clean/.
+          "random" split's materialized id-triples -> data/<dataset>/random_clean/.
 
-Run `python3 data_prep_full.py --stage all` for the whole pipeline, or
+Run `python3 data_prep_data03.py --dataset chembl --stage all` for the whole pipeline, or
 `--stage N` to (re)run just one (e.g. after interrupting a long stage1 run,
 `--stage 1` again skips shards whose output already exists).
 """
@@ -59,9 +61,9 @@ import sys
 import time
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-RAW_DIR = "../data03"
-OUT_DIR = "data/data03"
-DATASET_DIR = "data/data03"  # entity2id.tsv / relation2id.tsv / random/{train,valid,test}.tsv live here
+RAW_DIR = None  # set from --dataset in main(): ../data03/<dataset>
+OUT_DIR = None  # set from --dataset in main(): data/<dataset>
+DATASET_DIR = None  # same as OUT_DIR; entity2id.tsv / relation2id.tsv / random/{train,valid,test}.tsv live here
 DEFAULT_SEED = 42
 DEFAULT_RATIOS = (0.8, 0.1, 0.1)
 
@@ -315,7 +317,7 @@ def _write_stats_json(split_dir, dataset_name, split_name, num_entities, num_rel
         json.dump(stats, f, indent=2)
 
 
-def stage4_cleanup(split_dir_name="random", seed=DEFAULT_SEED):
+def stage4_cleanup(dataset_name, split_dir_name="random", seed=DEFAULT_SEED):
     entity2id_path = os.path.join(DATASET_DIR, "entity2id.tsv")
     relation2id_path = os.path.join(DATASET_DIR, "relation2id.tsv")
     num_entities = _count_lines(entity2id_path)
@@ -363,7 +365,7 @@ def stage4_cleanup(split_dir_name="random", seed=DEFAULT_SEED):
         os.replace(os.path.join(split_dir, f"{name}.tsv.cleaned"), os.path.join(split_dir, f"{name}.tsv"))
 
     n_train_final = _count_lines(train_path)
-    _write_stats_json(split_dir, "data03", split_dir_name, num_entities, num_relations,
+    _write_stats_json(split_dir, dataset_name, split_dir_name, num_entities, num_relations,
                        n_train_final, n_kept['valid'], n_kept['test'], seed,
                        extra={'num_moved_to_train_for_inductive_safety': n_moved})
 
@@ -378,7 +380,7 @@ def stage4_cleanup(split_dir_name="random", seed=DEFAULT_SEED):
 # the (stage3+4-finalized) "random" split's materialized id-triples
 # ---------------------------------------------------------------------------
 
-def stage5_random_clean(seed=DEFAULT_SEED):
+def stage5_random_clean(dataset_name, seed=DEFAULT_SEED):
     src_dir = os.path.join(DATASET_DIR, "random")
     dst_dir = os.path.join(DATASET_DIR, "random_clean")
     os.makedirs(dst_dir, exist_ok=True)
@@ -448,7 +450,7 @@ def stage5_random_clean(seed=DEFAULT_SEED):
     n_train_final = _count_lines(os.path.join(dst_dir, "train.tsv"))
     n_valid_final = _count_lines(os.path.join(dst_dir, "valid.tsv"))
     n_test_final = _count_lines(os.path.join(dst_dir, "test.tsv"))
-    _write_stats_json(dst_dir, "data03", "random_clean", num_entities, num_relations,
+    _write_stats_json(dst_dir, dataset_name, "random_clean", num_entities, num_relations,
                        n_train_final, n_valid_final, n_test_final, seed,
                        extra={
                            'num_train_triples_removed_for_leakage': n_removed,
@@ -463,12 +465,21 @@ def stage5_random_clean(seed=DEFAULT_SEED):
 
 
 def main():
+    global RAW_DIR, OUT_DIR, DATASET_DIR
+
     parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True,
+                         help="dataset name, e.g. 'chembl' -- reads ../data03/<dataset>/*.tag.tsv, "
+                              "writes data/<dataset>/")
     parser.add_argument('--stage', default='all',
                          choices=['all', '1', '2', '3', '4', '5'])
     parser.add_argument('--workers', type=int, default=max(1, min(24, (os.cpu_count() or 4) - 4)))
     parser.add_argument('--seed', type=int, default=DEFAULT_SEED)
     args = parser.parse_args()
+
+    RAW_DIR = os.path.join("..", "data03", args.dataset)
+    OUT_DIR = os.path.join("data", args.dataset)
+    DATASET_DIR = OUT_DIR
 
     stages = ['1', '2', '3', '4', '5'] if args.stage == 'all' else [args.stage]
     for s in stages:
@@ -479,10 +490,10 @@ def main():
         elif s == '3':
             stage3_convert_and_split(args.seed, DEFAULT_RATIOS)
         elif s == '4':
-            stage4_cleanup("random", args.seed)
+            stage4_cleanup(args.dataset, "random", args.seed)
         elif s == '5':
-            stage5_random_clean(args.seed)
-    print("[data_prep_full] Done.", file=sys.stderr)
+            stage5_random_clean(args.dataset, args.seed)
+    print(f"[data_prep_data03] Done ({args.dataset}).", file=sys.stderr)
 
 
 if __name__ == "__main__":

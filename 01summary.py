@@ -8,16 +8,17 @@ whole file in memory) and tallies:
     - node2 type distribution
     - (node1 type, node2 type) pair distribution
 
-Writes a human-readable report to summary01.txt (per-file stats + totals
-across all files).
+Writes a human-readable report to summaries/<dataset>/summary01.txt (per-file stats +
+totals across all files).
 """
+import argparse
 import os
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-IN_DIR = "data01"
-OUT_FILE = "summary01.txt"
+STAGE_DIR = "data01"
+SUMMARY_DIR = "summaries"
 
 
 def process_file(in_path):
@@ -58,14 +59,23 @@ def fmt_counter(c):
 
 
 def main():
-    in_files = sorted(f for f in os.listdir(IN_DIR) if f.endswith('.tsv'))
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True, help="dataset name, e.g. 'chembl'")
+    args = parser.parse_args()
+
+    in_dir = os.path.join(STAGE_DIR, args.dataset)
+    out_dir = os.path.join(SUMMARY_DIR, args.dataset)
+    os.makedirs(out_dir, exist_ok=True)
+    out_file = os.path.join(out_dir, "summary01.txt")
+
+    in_files = sorted(f for f in os.listdir(in_dir) if f.endswith('.tsv'))
     if not in_files:
-        print(f"No .tsv files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .tsv files found in {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
-    in_paths = [os.path.join(IN_DIR, name) for name in in_files]
+    in_paths = [os.path.join(in_dir, name) for name in in_files]
     max_workers = min(len(in_paths), os.cpu_count() or 1)
-    print(f"Summarizing {len(in_paths)} files in {IN_DIR}/ with {max_workers} workers...", file=sys.stderr)
+    print(f"Summarizing {len(in_paths)} files in {in_dir}/ with {max_workers} workers...", file=sys.stderr)
 
     results = []
     with ProcessPoolExecutor(max_workers=max_workers) as pool:
@@ -92,8 +102,8 @@ def main():
         total_t3 += r['t3_counts']
         total_pair += r['pair_counts']
 
-    with open(OUT_FILE, 'w', encoding='utf-8') as out:
-        out.write(f"Summary of {IN_DIR}/ ({len(results)} files)\n")
+    with open(out_file, 'w', encoding='utf-8') as out:
+        out.write(f"Summary of {in_dir}/ ({len(results)} files)\n")
         out.write("=" * 60 + "\n\n")
 
         for r in results:
@@ -120,7 +130,7 @@ def main():
         out.write("  (node1 type, node2 type) distribution:\n")
         out.write(fmt_counter(total_pair) + "\n")
 
-    print(f"Wrote {OUT_FILE}", file=sys.stderr)
+    print(f"Wrote {out_file}", file=sys.stderr)
     print("Done.", file=sys.stderr)
 
 

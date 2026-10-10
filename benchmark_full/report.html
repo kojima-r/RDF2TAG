@@ -34,6 +34,18 @@
   h1 { font-size: 24px; margin: 0 0 4px; }
   h2 { font-size: 18px; margin: 40px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
   h3 { font-size: 15px; margin: 0 0 10px; color: var(--text); }
+  h4 { font-size: 13px; margin: 0 0 8px; color: var(--text2); font-weight: 600; }
+  section.dataset-block {
+    border-top: 1px solid var(--border); padding-top: 16px; margin-top: 8px;
+  }
+  section.dataset-block h3 { font-size: 16px; }
+  table.index-table {
+    width: 100%; max-width: 420px; border-collapse: collapse; font-size: 12.5px; margin: 8px 0 20px;
+  }
+  table.index-table th, table.index-table td {
+    text-align: left; padding: 4px 10px 4px 0; border-bottom: 1px solid var(--border);
+  }
+  table.index-table th { color: var(--muted); font-weight: 600; }
   .subtitle { color: var(--text2); margin-bottom: 8px; }
   .muted { color: var(--muted); }
   section.combo {
@@ -82,9 +94,10 @@
   <h1>KGE Full-Scale Benchmark</h1>
   <div class="subtitle">Head/Tail prediction &mdash; filtered MRR / Hits@1 / Hits@5 / Hits@10, every
   method run against the FULL dataset (no subsampling) for both datasets.<br>
-  Generated 2026-09-23 18:42:40</div>
+  Generated 2026-09-23 19:27:37 &middot; rev 1f96cc4</div>
   <div class="progress">OpenBioLink runs completed: 16 / 16
-    &nbsp;|&nbsp; data03 runs completed: 16 / 16</div>
+    &nbsp;|&nbsp; RDF Portal datasets: 3
+    (48 / 48 total runs completed)</div>
 
   
 <section class="glossary" id="glossary">
@@ -116,8 +129,9 @@
       model would be unfairly penalized for ranking one correct answer above another.
       <strong>Exhaustive</strong> = filtered ranking against every entity in the dataset (used for
       OpenBioLink, 180,992 entities: exact). <strong>Sampled</strong> = filtered ranking against the
-      true answer plus a random subset of other entities, an approximation used for data03 because
-      ranking against all ~84M entities on every test triple is computationally infeasible.</dd>
+      true answer plus a random subset of other entities, an approximation used for large RDF Portal
+      datasets (e.g. chembl, ~84M entities) because ranking against every entity on every test
+      triple is computationally infeasible at that scale.</dd>
     <dt id="gloss-rank">Rank</dt>
     <dd>$\text{rank} = 1 + (\text{number of remaining candidates scoring strictly higher than the
       true entity})$. Ties are broken optimistically (in the true entity's favor).</dd>
@@ -140,14 +154,15 @@
       over <em>every</em> entity as a candidate at once:
       $$ \mathcal{L}(h,r,t) = -\log \frac{\exp f(h,r,t)}{\sum_{t' \in \mathcal{E}} \exp f(h,r,t')} $$
       where $\mathcal{E}$ is the full entity set. Only tractable when $|\mathcal{E}|$ is small
-      enough to fit in one softmax &mdash; used here for OpenBioLink's 180,992 entities, not for
-      data03's ~84M.</dd>
+      enough to fit in one softmax &mdash; used here for OpenBioLink's 180,992 entities, not for the
+      much larger RDF Portal datasets (e.g. chembl, ~84M entities).</dd>
     <dt id="gloss-negsamp">Negative sampling</dt>
     <dd>Instead of scoring every entity, only the true answer plus a small random sample of
       "negative" (assumed-false) entities are scored, and the same style of loss is computed over
       just that small set:
       $$ \mathcal{L}(h,r,t) = -\log \frac{\exp f(h,r,t)}{\exp f(h,r,t) + \sum_{t'_i \in \text{negatives}} \exp f(h,r,t'_i)} $$
-      the standard trick for graphs too large for the LCWA loss above. Used here for data03.</dd>
+      the standard trick for graphs too large for the LCWA loss above. Used here for the RDF Portal
+      datasets.</dd>
     <dt>Epoch / batch size / learning rate (lr) / weight decay</dt>
     <dd>An <strong>epoch</strong> is one full pass over the training triples. <strong>Batch
       size</strong> is how many triples are processed together per gradient-update step.
@@ -181,7 +196,8 @@
   <dl class="gloss">
     <dt id="gloss-oom">OOM (out of memory)</dt>
     <dd>Shorthand for the GPU running out of memory and the training process crashing. See "Memory /
-      OOM-avoidance settings" below for how this was avoided at data03's ~84M-entity scale.</dd>
+      OOM-avoidance settings" below for how this was avoided at chembl's ~84M-entity scale (the
+      largest RDF Portal dataset run through this pipeline so far).</dd>
     <dt id="gloss-sparse">Sparse gradient</dt>
     <dd>Normally, updating even one row of a huge embedding table still touches the gradient and
       optimizer state for the <em>whole</em> table. A "sparse" embedding only touches the handful of
@@ -191,7 +207,7 @@
     <dd>The Adam optimizer keeps two extra running-average numbers ("moments" of the gradient and its
       square) per parameter, on top of the parameter itself, so its memory footprint is roughly
       3&times; the raw parameter count. <strong>SparseAdam</strong> is the sparse-gradient-compatible
-      version, used here for data03's entity table.</dd>
+      version, used here for the RDF Portal datasets' entity tables.</dd>
   </dl>
 </section>
 
@@ -257,18 +273,28 @@
         </section>
         
 
-  <h2>data03 (full 261,167,578 edges / ~84M entities, <a href="#gloss-negsamp">negative-sampling</a> regime)</h2>
-  <p class="muted"><strong>These numbers are NOT numerically comparable</strong> to the OpenBioLink
-  table above: different candidate-pool size (sampled, not exhaustive), different training
-  objective (negative sampling, not full softmax), and final test metrics are computed on a
+  <h2>RDF Portal datasets (full-scale, <a href="#gloss-negsamp">negative-sampling</a> regime)</h2>
+  <p class="muted">One section per dataset downloaded from
+  <a href="https://rdfportal.org/pub/ntriples/">rdfportal.org</a> and carried through the 00-04
+  pipeline at the repo root (see <code>00download.py</code> / <code>rdfportal_registry.py</code>)
+  -- chembl was the first full run this pipeline was built and validated against; every other name
+  below went through the identical, unmodified pipeline and grid.
+  <strong>These numbers are NOT numerically comparable</strong> to the OpenBioLink table above:
+  different candidate-pool size (sampled, not exhaustive), different training objective (negative
+  sampling, not full softmax), and final test metrics are computed on a
   100000-triple random subsample of the full test set rather
-  than all of it, for wall-time reasons at this scale (see train_eval_ns.py). Use this section to
-  compare the 8 methods against EACH OTHER on data03, not against the OpenBioLink section.</p>
+  than all of it, for wall-time reasons at this scale (see train_eval_ns.py). Use each dataset's
+  section to compare the 8 methods against EACH OTHER on that dataset, not against the OpenBioLink
+  section or against a different dataset here (different graphs, different difficulty).</p>
+  <table class="index-table"><thead><tr><th>dataset</th><th>runs completed</th></tr></thead><tbody><tr><td><a href="#ds-chembl">chembl</a></td><td>16 / 16</td></tr><tr><td><a href="#ds-hgnc">hgnc</a></td><td>16 / 16</td></tr><tr><td><a href="#ds-rhea">rhea</a></td><td>16 / 16</td></tr></tbody></table>
   
-        <section class="combo">
-          <h3>Random 80/10/10</h3>
-          <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>83,960,622</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>51</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>218,776,912</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>21,122,651</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>21,268,015</div></div><div class='stat'><div class='stat-k'>moved to train (inductive safety)</div><div class='stat-v'>9,847,950</div></div></div>
+        <section class="dataset-block" id="ds-chembl">
+          <h3>chembl</h3>
           
+            <section class="combo">
+              <h4>Random 80/10/10</h4>
+              <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>83,960,622</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>51</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>218,776,912</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>21,122,651</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>21,268,015</div></div><div class='stat'><div class='stat-k'>moved to train (inductive safety)</div><div class='stat-v'>9,847,950</div></div></div>
+              
     <table class="results">
       <thead>
         <tr>
@@ -276,8 +302,8 @@
           <th rowspan="2"><abbr title="Number of trainable parameters (embeddings + any extra layers) in this model.">Params</abbr></th>
           <th rowspan="2"><abbr title="Training epochs actually run before early stopping triggered -- see Glossary &rarr; Early stopping / patience.">Epochs</abbr></th>
           <th rowspan="2"><abbr title="Total wall-clock time for training plus final evaluation.">Time</abbr></th>
-          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not all ~84M); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
-          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not all ~84M); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
           
         </tr>
         <tr>
@@ -290,12 +316,12 @@
       </tbody>
     </table>
     
-        </section>
-        
-        <section class="combo">
-          <h3>Random + leakage removal</h3>
-          <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>83,960,622</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>51</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>191,958,116</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>20,624,011</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>20,769,057</div></div><div class='stat'><div class='stat-k'>train triples removed (leakage)</div><div class='stat-v'>26,818,796</div></div><div class='stat'><div class='stat-k'>valid dropped after cleanup</div><div class='stat-v'>498,640</div></div><div class='stat'><div class='stat-k'>test dropped after cleanup</div><div class='stat-v'>498,958</div></div></div>
-          
+            </section>
+            
+            <section class="combo">
+              <h4>Random + leakage removal</h4>
+              <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>83,960,622</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>51</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>191,958,116</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>20,624,011</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>20,769,057</div></div><div class='stat'><div class='stat-k'>train triples removed (leakage)</div><div class='stat-v'>26,818,796</div></div><div class='stat'><div class='stat-k'>valid dropped after cleanup</div><div class='stat-v'>498,640</div></div><div class='stat'><div class='stat-k'>test dropped after cleanup</div><div class='stat-v'>498,958</div></div></div>
+              
     <table class="results">
       <thead>
         <tr>
@@ -303,8 +329,8 @@
           <th rowspan="2"><abbr title="Number of trainable parameters (embeddings + any extra layers) in this model.">Params</abbr></th>
           <th rowspan="2"><abbr title="Training epochs actually run before early stopping triggered -- see Glossary &rarr; Early stopping / patience.">Epochs</abbr></th>
           <th rowspan="2"><abbr title="Total wall-clock time for training plus final evaluation.">Time</abbr></th>
-          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not all ~84M); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
-          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not all ~84M); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
           
         </tr>
         <tr>
@@ -317,6 +343,126 @@
       </tbody>
     </table>
     
+            </section>
+            
+        </section>
+        
+        <section class="dataset-block" id="ds-hgnc">
+          <h3>hgnc</h3>
+          
+            <section class="combo">
+              <h4>Random 80/10/10</h4>
+              <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>362,745</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>2</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>332,503</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>2,345</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>2,367</div></div><div class='stat'><div class='stat-k'>moved to train (inductive safety)</div><div class='stat-v'>62,842</div></div></div>
+              
+    <table class="results">
+      <thead>
+        <tr>
+          <th rowspan="2">Model</th>
+          <th rowspan="2"><abbr title="Number of trainable parameters (embeddings + any extra layers) in this model.">Params</abbr></th>
+          <th rowspan="2"><abbr title="Training epochs actually run before early stopping triggered -- see Glossary &rarr; Early stopping / patience.">Epochs</abbr></th>
+          <th rowspan="2"><abbr title="Total wall-clock time for training plus final evaluation.">Time</abbr></th>
+          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          
+        </tr>
+        <tr>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='model'>TransE</td><td>21,764,820</td><td>12</td><td>5s</td><td class='metric'>0.2912</td><td>14.1%</td><td>41.7%</td><td>73.3%</td><td class='metric'>0.6753</td><td>60.4%</td><td>75.0%</td><td>81.5%</td></tr><tr><td class='model'>RotatE</td><td>21,764,760</td><td>16</td><td>8s</td><td class='metric'>0.2888</td><td>24.3%</td><td>31.6%</td><td>36.3%</td><td class='metric'>0.5889</td><td>52.5%</td><td>65.9%</td><td>69.5%</td></tr><tr><td class='model'>ConvE</td><td>21,995,724</td><td>18</td><td>13s</td><td class='metric'>0.3374</td><td>24.7%</td><td>42.0%</td><td>52.7%</td><td class='metric'>0.5135</td><td>42.4%</td><td>60.8%</td><td>67.4%</td></tr><tr><td class='model'>RESCAL-MoS</td><td>21,786,780</td><td>16</td><td>9s</td><td class='metric'>0.3239</td><td>17.6%</td><td>48.0%</td><td>70.1%</td><td class='metric'>0.5170</td><td>42.7%</td><td>61.6%</td><td>70.9%</td></tr><tr><td class='model'>DistMult-MoS</td><td>21,779,700</td><td>14</td><td>7s</td><td class='metric'>0.2632</td><td>12.3%</td><td>37.3%</td><td>62.7%</td><td class='metric'>0.5529</td><td>47.5%</td><td>62.5%</td><td>71.7%</td></tr><tr><td class='model'>DistMult</td><td>21,764,820</td><td>14</td><td>5s</td><td class='metric'>0.4171</td><td>37.3%</td><td>45.9%</td><td>49.8%</td><td class='metric'>0.3726</td><td>32.6%</td><td>41.6%</td><td>45.0%</td></tr><tr><td class='model'>ComplEx</td><td>21,764,820</td><td>12</td><td>7s</td><td class='metric'>0.3907</td><td>34.5%</td><td>43.0%</td><td>47.3%</td><td class='metric'>0.3867</td><td>34.1%</td><td>42.6%</td><td>45.7%</td></tr><tr><td class='model'>RESCAL</td><td>21,771,900</td><td>22</td><td>10s</td><td class='metric'>0.3547</td><td>28.0%</td><td>43.3%</td><td>49.1%</td><td class='metric'>0.3428</td><td>27.6%</td><td>41.0%</td><td>47.1%</td></tr>
+      </tbody>
+    </table>
+    
+            </section>
+            
+            <section class="combo">
+              <h4>Random + leakage removal</h4>
+              <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>362,745</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>2</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>332,503</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>2,345</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>2,367</div></div><div class='stat'><div class='stat-k'>train triples removed (leakage)</div><div class='stat-v'>0</div></div><div class='stat'><div class='stat-k'>valid dropped after cleanup</div><div class='stat-v'>0</div></div><div class='stat'><div class='stat-k'>test dropped after cleanup</div><div class='stat-v'>0</div></div></div>
+              
+    <table class="results">
+      <thead>
+        <tr>
+          <th rowspan="2">Model</th>
+          <th rowspan="2"><abbr title="Number of trainable parameters (embeddings + any extra layers) in this model.">Params</abbr></th>
+          <th rowspan="2"><abbr title="Training epochs actually run before early stopping triggered -- see Glossary &rarr; Early stopping / patience.">Epochs</abbr></th>
+          <th rowspan="2"><abbr title="Total wall-clock time for training plus final evaluation.">Time</abbr></th>
+          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          
+        </tr>
+        <tr>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='model'>TransE</td><td>21,764,820</td><td>12</td><td>5s</td><td class='metric'>0.2912</td><td>14.1%</td><td>41.7%</td><td>73.3%</td><td class='metric'>0.6753</td><td>60.4%</td><td>75.0%</td><td>81.5%</td></tr><tr><td class='model'>RotatE</td><td>21,764,760</td><td>16</td><td>8s</td><td class='metric'>0.2888</td><td>24.3%</td><td>31.6%</td><td>36.3%</td><td class='metric'>0.5889</td><td>52.5%</td><td>65.9%</td><td>69.5%</td></tr><tr><td class='model'>ConvE</td><td>21,995,724</td><td>18</td><td>13s</td><td class='metric'>0.3359</td><td>24.5%</td><td>41.7%</td><td>52.6%</td><td class='metric'>0.5138</td><td>42.5%</td><td>60.6%</td><td>67.3%</td></tr><tr><td class='model'>RESCAL-MoS</td><td>21,786,780</td><td>16</td><td>9s</td><td class='metric'>0.3239</td><td>17.6%</td><td>48.0%</td><td>70.1%</td><td class='metric'>0.5170</td><td>42.7%</td><td>61.6%</td><td>70.9%</td></tr><tr><td class='model'>DistMult-MoS</td><td>21,779,700</td><td>14</td><td>6s</td><td class='metric'>0.2632</td><td>12.3%</td><td>37.3%</td><td>62.7%</td><td class='metric'>0.5529</td><td>47.5%</td><td>62.5%</td><td>71.7%</td></tr><tr><td class='model'>DistMult</td><td>21,764,820</td><td>14</td><td>6s</td><td class='metric'>0.4171</td><td>37.3%</td><td>45.9%</td><td>49.8%</td><td class='metric'>0.3726</td><td>32.6%</td><td>41.6%</td><td>45.0%</td></tr><tr><td class='model'>ComplEx</td><td>21,764,820</td><td>12</td><td>6s</td><td class='metric'>0.3907</td><td>34.5%</td><td>43.0%</td><td>47.3%</td><td class='metric'>0.3867</td><td>34.1%</td><td>42.6%</td><td>45.7%</td></tr><tr><td class='model'>RESCAL</td><td>21,771,900</td><td>22</td><td>10s</td><td class='metric'>0.3547</td><td>28.0%</td><td>43.3%</td><td>49.1%</td><td class='metric'>0.3428</td><td>27.6%</td><td>41.0%</td><td>47.1%</td></tr>
+      </tbody>
+    </table>
+    
+            </section>
+            
+        </section>
+        
+        <section class="dataset-block" id="ds-rhea">
+          <h3>rhea</h3>
+          
+            <section class="combo">
+              <h4>Random 80/10/10</h4>
+              <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>124,506</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>9</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>305,123</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>36,366</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>36,647</div></div><div class='stat'><div class='stat-k'>moved to train (inductive safety)</div><div class='stat-v'>2,808</div></div></div>
+              
+    <table class="results">
+      <thead>
+        <tr>
+          <th rowspan="2">Model</th>
+          <th rowspan="2"><abbr title="Number of trainable parameters (embeddings + any extra layers) in this model.">Params</abbr></th>
+          <th rowspan="2"><abbr title="Training epochs actually run before early stopping triggered -- see Glossary &rarr; Early stopping / patience.">Epochs</abbr></th>
+          <th rowspan="2"><abbr title="Total wall-clock time for training plus final evaluation.">Time</abbr></th>
+          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          
+        </tr>
+        <tr>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='model'>TransE</td><td>7,470,900</td><td>30</td><td>44s</td><td class='metric'>0.9500</td><td>93.7%</td><td>96.5%</td><td>97.7%</td><td class='metric'>0.9760</td><td>96.8%</td><td>98.6%</td><td>98.9%</td></tr><tr><td class='model'>DistMult-MoS</td><td>7,485,780</td><td>30</td><td>43s</td><td class='metric'>0.7539</td><td>66.9%</td><td>85.4%</td><td>91.2%</td><td class='metric'>0.9251</td><td>88.9%</td><td>96.8%</td><td>97.8%</td></tr><tr><td class='model'>ComplEx</td><td>7,470,900</td><td>14</td><td>17s</td><td class='metric'>0.8353</td><td>77.7%</td><td>90.6%</td><td>93.7%</td><td class='metric'>0.8408</td><td>78.1%</td><td>91.4%</td><td>94.2%</td></tr><tr><td class='model'>DistMult</td><td>7,470,900</td><td>14</td><td>22s</td><td class='metric'>0.8302</td><td>77.3%</td><td>89.8%</td><td>93.4%</td><td class='metric'>0.8389</td><td>78.1%</td><td>91.2%</td><td>94.6%</td></tr><tr><td class='model'>RESCAL-MoS</td><td>7,517,640</td><td>30</td><td>35s</td><td class='metric'>0.6633</td><td>56.6%</td><td>76.8%</td><td>83.2%</td><td class='metric'>0.8992</td><td>84.2%</td><td>96.8%</td><td>97.8%</td></tr><tr><td class='model'>ConvE</td><td>7,701,804</td><td>30</td><td>47s</td><td class='metric'>0.6881</td><td>56.6%</td><td>84.3%</td><td>91.1%</td><td class='metric'>0.8437</td><td>77.3%</td><td>93.2%</td><td>95.9%</td></tr><tr><td class='model'>RotatE</td><td>7,470,630</td><td>24</td><td>36s</td><td class='metric'>0.6113</td><td>59.2%</td><td>62.5%</td><td>63.8%</td><td class='metric'>0.8103</td><td>73.0%</td><td>92.3%</td><td>94.8%</td></tr><tr><td class='model'>RESCAL</td><td>7,502,760</td><td>30</td><td>36s</td><td class='metric'>0.6025</td><td>54.5%</td><td>65.1%</td><td>68.6%</td><td class='metric'>0.7776</td><td>68.2%</td><td>89.9%</td><td>92.8%</td></tr>
+      </tbody>
+    </table>
+    
+            </section>
+            
+            <section class="combo">
+              <h4>Random + leakage removal</h4>
+              <div class='stat-grid'><div class='stat'><div class='stat-k'>entities</div><div class='stat-v'>124,506</div></div><div class='stat'><div class='stat-k'>relations</div><div class='stat-v'>9</div></div><div class='stat'><div class='stat-k'>train</div><div class='stat-v'>299,437</div></div><div class='stat'><div class='stat-k'>valid</div><div class='stat-v'>36,348</div></div><div class='stat'><div class='stat-k'>test</div><div class='stat-v'>36,635</div></div><div class='stat'><div class='stat-k'>train triples removed (leakage)</div><div class='stat-v'>5,686</div></div><div class='stat'><div class='stat-k'>valid dropped after cleanup</div><div class='stat-v'>18</div></div><div class='stat'><div class='stat-k'>test dropped after cleanup</div><div class='stat-v'>12</div></div></div>
+              
+    <table class="results">
+      <thead>
+        <tr>
+          <th rowspan="2">Model</th>
+          <th rowspan="2"><abbr title="Number of trainable parameters (embeddings + any extra layers) in this model.">Params</abbr></th>
+          <th rowspan="2"><abbr title="Training epochs actually run before early stopping triggered -- see Glossary &rarr; Early stopping / patience.">Epochs</abbr></th>
+          <th rowspan="2"><abbr title="Total wall-clock time for training plus final evaluation.">Time</abbr></th>
+          <th colspan="4"><a href="#gloss-headtail">Head prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          <th colspan="4"><a href="#gloss-headtail">Tail prediction</a> (<abbr title="Ranked against the true answer plus a random sample of other entities (not the dataset&#x27;s full entity set, which can run into the tens of millions); other known-true answers within that sample are removed first (&quot;filtered&quot;) -- an approximation, see Glossary and the note above this section.">sampled filtered</abbr>)</th>
+          
+        </tr>
+        <tr>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+          <th><a href="#gloss-mrr"><abbr title="Mean Reciprocal Rank -- see Glossary.">MRR</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 1 -- see Glossary &rarr; Hits@k.">Hits@1</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 5 -- see Glossary &rarr; Hits@k.">Hits@5</abbr></a></th><th><a href="#gloss-hits"><abbr title="Fraction of test triples whose correct answer ranked in the top 10 -- see Glossary &rarr; Hits@k.">Hits@10</abbr></a></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td class='model'>TransE</td><td>7,470,900</td><td>30</td><td>44s</td><td class='metric'>0.9504</td><td>93.8%</td><td>96.5%</td><td>97.6%</td><td class='metric'>0.9744</td><td>96.6%</td><td>98.5%</td><td>98.7%</td></tr><tr><td class='model'>DistMult-MoS</td><td>7,485,780</td><td>30</td><td>36s</td><td class='metric'>0.7270</td><td>63.4%</td><td>84.0%</td><td>90.6%</td><td class='metric'>0.9125</td><td>87.0%</td><td>96.4%</td><td>97.5%</td></tr><tr><td class='model'>DistMult</td><td>7,470,900</td><td>16</td><td>26s</td><td class='metric'>0.8047</td><td>73.7%</td><td>88.5%</td><td>92.4%</td><td class='metric'>0.7843</td><td>70.6%</td><td>88.0%</td><td>92.3%</td></tr><tr><td class='model'>RESCAL-MoS</td><td>7,517,640</td><td>30</td><td>39s</td><td class='metric'>0.6731</td><td>56.5%</td><td>79.7%</td><td>86.2%</td><td class='metric'>0.8803</td><td>81.2%</td><td>96.4%</td><td>97.7%</td></tr><tr><td class='model'>ConvE</td><td>7,701,804</td><td>30</td><td>48s</td><td class='metric'>0.6664</td><td>53.9%</td><td>82.9%</td><td>90.5%</td><td class='metric'>0.8154</td><td>73.5%</td><td>91.7%</td><td>95.2%</td></tr><tr><td class='model'>ComplEx</td><td>7,470,900</td><td>14</td><td>18s</td><td class='metric'>0.7181</td><td>62.2%</td><td>83.3%</td><td>89.1%</td><td class='metric'>0.7181</td><td>62.9%</td><td>82.6%</td><td>88.4%</td></tr><tr><td class='model'>RotatE</td><td>7,470,630</td><td>22</td><td>35s</td><td class='metric'>0.5982</td><td>57.3%</td><td>61.9%</td><td>63.5%</td><td class='metric'>0.8259</td><td>75.2%</td><td>92.2%</td><td>94.1%</td></tr><tr><td class='model'>RESCAL</td><td>7,502,760</td><td>30</td><td>35s</td><td class='metric'>0.5938</td><td>52.6%</td><td>65.4%</td><td>70.5%</td><td class='metric'>0.7082</td><td>60.2%</td><td>84.0%</td><td>87.9%</td></tr>
+      </tbody>
+    </table>
+    
+            </section>
+            
         </section>
         
 
@@ -333,16 +479,21 @@
       recombined into one pool (see <code>data_prep_openbiolink.py</code>) and re-split by this
       project's own random/random_clean methodology below, rather than using pykeen's original
       split, so both datasets go through the identical split code.</td></tr>
-    <tr><th>data03</th><td>ALL 261,167,578 edges of columns 4-6 of <code>data03/*.tag.tsv</code>
+    <tr><th>RDF Portal datasets</th><td>Every dataset in the "RDF Portal datasets" section above is
+      ALL edges of columns 4-6 of that dataset's <code>data03/&lt;name&gt;/*.tag.tsv</code>
       (node1 text / relation text / node2 text -- i.e. one (head, relation, tail)
-      <a href="#gloss-triple">triple</a> per row, same shape as OpenBioLink above). These triples
-      come from <strong>ChEMBL</strong> (a public database of bioactive drug-like molecules and
-      their biological targets), originally published as <strong>RDF</strong> (the Resource
-      Description Framework, the standard subject&ndash;predicate&ndash;object triple format for
-      linked data) and converted into this triple form by this repository's own 00-04 pipeline. No
-      hub-sampling or subsetting of any kind is applied -- see <code>data_prep_data03.py</code> for
-      the 5-stage streaming extraction pipeline that makes this tractable without ever loading the
-      full 261M-row pool into memory at once.</td></tr>
+      <a href="#gloss-triple">triple</a> per row, same shape as OpenBioLink above), no hub-sampling
+      or subsetting of any kind. These come from <strong>RDF</strong> (the Resource Description
+      Framework, the standard subject&ndash;predicate&ndash;object triple format for linked data)
+      dumps published at <a href="https://rdfportal.org/pub/ntriples/">rdfportal.org</a> and
+      converted into this triple form by this repository's own 00-04 pipeline (see
+      <code>00download.py</code> at the repo root for the downloader/crawler and
+      <code>data_prep_data03.py</code> for the 5-stage streaming vocabulary/split extraction that
+      makes this tractable without ever loading a dataset's full triple pool into memory at once).
+      <strong>chembl</strong> (a public database of bioactive drug-like molecules and their
+      biological targets; 261,167,578 edges) was the first dataset run through this pipeline and
+      is used as the running numerical example throughout this settings section; see each
+      dataset's own stats table above for its actual entity/relation/triple counts.</td></tr>
   </table>
 
   <h3>Train/valid/test split strategies</h3>
@@ -350,8 +501,9 @@
     <tr><th>random</th><td>Plain <a href="#gloss-split">random 80/10/10 split</a> of each dataset's
       triple pool. Any valid/test triple whose head, relation, or tail does not appear anywhere in
       train is moved INTO train instead (repeated to a fixed point for OpenBioLink; one greedy pass
-      for data03, sufficient given how sparse it is -- see splits.py / data_prep_data03.py stage4)
-      -- see Glossary &rarr; <a href="#gloss-inductive">Inductive-safety fix-up</a>.</td></tr>
+      for the RDF Portal datasets, sufficient given how sparse they are -- see splits.py /
+      data_prep_data03.py stage4) -- see Glossary &rarr;
+      <a href="#gloss-inductive">Inductive-safety fix-up</a>.</td></tr>
     <tr><th>random_clean (random + leakage removal)</th><td>Starts from the exact same random
       80/10/10 assignment above, then removes from train every triple (h, r, t) whose <em>node
       pair</em> (h, t), in EITHER direction, also appears in valid or test -- i.e. both
@@ -412,7 +564,7 @@
     as a single shared linear layer &mdash; a time-boxed simplification of the paper's two-layer MLP
     per component (see Limitations below).</td></tr>
   <tr><th>Embedding dimension</th><td>OpenBioLink: dim=200 (matching common KGE-literature settings,
-    e.g. the LibKGE table cited above). data03: dim=60 &mdash; see the memory note below.
+    e.g. the LibKGE table cited above). RDF Portal datasets: dim=60 &mdash; see the memory note below.
     ComplEx/RotatE split their dim into real+imaginary halves either way.</td></tr>
 </table>
 
@@ -430,7 +582,7 @@
       (patience=10 checkpoints,
       eval_every=5 epochs), best-validation-MRR checkpoint restored
       before final test evaluation.</td></tr>
-    <tr><th>data03 regime</th><td><a href="#gloss-negsamp">Negative-sampling cross-entropy</a> (loss
+    <tr><th>RDF Portal datasets regime</th><td><a href="#gloss-negsamp">Negative-sampling cross-entropy</a> (loss
       formula in the Glossary above): for each training triple, the true answer plus
       50 random negatives are scored together (a softmax normalized over
       just that small set), independently for both directions -- the standard approximation to
@@ -447,7 +599,7 @@
       ranking</a>: for test triple (h,r,t), every OTHER entity e for which (h,r,e) [tail] or (e,r,t)
       [head] is a known true triple in train &cup; valid &cup; test is masked out of the candidate
       scores (all 180,992 entities) before ranking the true entity.</td></tr>
-    <tr><th>data03 (sampled)</th><td>The candidate pool per test triple is the true entity plus
+    <tr><th>RDF Portal datasets (sampled)</th><td>The candidate pool per test triple is the true entity plus
       200 random entities (ranking against all ~84M
       entities is computationally infeasible); any of those random candidates that is itself a
       different known-true answer for the same query is masked, exactly like the exhaustive
@@ -462,7 +614,7 @@
   <h3 id="oom-section">Memory / <a href="#gloss-oom">OOM</a>-avoidance settings (carried over from
     this same grid's first full-scale run)</h3>
   <ul>
-    <li><strong>data03's ~84M entities</strong> would need ~270GB of GPU memory for a dense
+    <li><strong>chembl's ~84M entities</strong> (the largest RDF Portal dataset run through this pipeline so far) would need ~270GB of GPU memory for a dense
       embedding table + plain Adam even at dim=200 (param + grad + 2 Adam "moments", each
       num_entities&times;dim -- see Glossary &rarr; <a href="#gloss-adam">Adam / SparseAdam</a>).
       Fix: the large entity-embedding tables use PyTorch
@@ -470,13 +622,13 @@
       through <code>torch.optim.SparseAdam</code>, with relation tables and any dense sub-layers
       (ConvE's conv towers, MoS's gate/projection) kept on plain Adam -- see
       <code>train_eval_ns.py</code>'s <code>make_optimizers()</code>. Measured peak at
-      dim=60/batch_size=8192/num_neg=50 across all 8 models: ~62GB, which is why data03 uses dim=60
+      dim=60/batch_size=8192/num_neg=50 across all 8 models: ~62GB, which is why RDF Portal datasets use dim=60
       rather than OpenBioLink's dim=200.</li>
     <li><strong>DistMult-MoS/RESCAL-MoS score every candidate K=4 times</strong> (one
       (batch, K, num_candidates) tensor per direction instead of (batch, num_candidates)) --
       roughly 4x the peak activation memory of every other model at the same batch size. Fix:
       these two models use a quarter of the other models' batch size on OpenBioLink
-      (<code>MOS_BATCH_SIZE</code> in run_openbiolink.py); data03's per-row sampled-candidate
+      (<code>MOS_BATCH_SIZE</code> in run_openbiolink.py); the RDF Portal datasets' per-row sampled-candidate
       scoring is small enough regardless (num_eval_candidates=
       200 vs OpenBioLink's 180,992) that this isn't
       needed there.</li>
@@ -494,7 +646,7 @@
       <a href="#gloss-oom">OOM</a> on a later, otherwise-unremarkable combo purely from accumulated
       reservation. Fix: <code>torch.cuda.empty_cache()</code> after every combo in both trainers'
       <code>run()</code> functions.</li>
-    <li><strong>data03's dataset bundle</strong> (train/valid/test tensors + the known-true filter
+    <li><strong>Each RDF Portal dataset's dataset bundle</strong> (train/valid/test tensors + the known-true filter
       dicts) takes minutes to build at this scale -- loaded ONCE per (dataset, split) and reused
       across all 8 models in that split's run (<code>run_data03.py</code> /
       <code>load_dataset_bundle()</code>), not reloaded per model.</li>
@@ -519,7 +671,7 @@
       a dataset rather than individually tuned per model, by design (apples-to-apples comparison
       under one protocol) -- absolute numbers should not be compared to each model's own tuned
       numbers in its original paper.</li>
-    <li>data03's evaluation is a sampled approximation (see above), not exact filtered ranking;
+    <li>The RDF Portal datasets' evaluation is a sampled approximation (see above), not exact filtered ranking;
       OpenBioLink's is exact. The two datasets' numbers are not on the same scale for that reason,
       independent of the dataset content itself.</li>
     <li>DistMult-MoS / RESCAL-MoS use a simplified single-linear-layer f_k instead of the KGE-MoS

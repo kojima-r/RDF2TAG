@@ -21,8 +21,7 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-IN_DIR = "data02"
-OUT_DIR = "data02"
+STAGE_DIR = "data02"
 DEFAULT_SEP1 = "|||"
 DEFAULT_SEP2 = "###"
 PRE_URI = True
@@ -73,6 +72,8 @@ def process_file(in_path, out_path, sep1, sep2, pre_uri):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True,
+                         help="dataset name, e.g. 'chembl' -- reads/writes data02/<dataset>/")
     parser.add_argument('--sep1', default=DEFAULT_SEP1,
                          help=f"separator used between relation and node2 within a pair "
                               f"(default: {DEFAULT_SEP1!r})")
@@ -86,17 +87,19 @@ def main():
                                 help="do not prepend node1 text to the doc string")
     args = parser.parse_args()
 
-    os.makedirs(OUT_DIR, exist_ok=True)
+    in_dir = os.path.join(STAGE_DIR, args.dataset)
+    out_dir = os.path.join(STAGE_DIR, args.dataset)
+    os.makedirs(out_dir, exist_ok=True)
 
-    in_files = sorted(f for f in os.listdir(IN_DIR) if f.endswith('.literal.tsv'))
+    in_files = sorted(f for f in os.listdir(in_dir) if f.endswith('.literal.tsv'))
     if not in_files:
-        print(f"No .literal.tsv files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .literal.tsv files found in {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
     jobs = []
     for name in in_files:
-        in_path = os.path.join(IN_DIR, name)
-        out_path = os.path.join(OUT_DIR, out_name_for(name))
+        in_path = os.path.join(in_dir, name)
+        out_path = os.path.join(out_dir, out_name_for(name))
         jobs.append((in_path, out_path))
 
     max_workers = min(len(jobs), os.cpu_count() or 1)

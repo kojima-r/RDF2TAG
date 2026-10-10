@@ -11,15 +11,15 @@ Rows are streamed line-by-line; the literal rows are piped directly into a
 `sort` subprocess so the whole file is never loaded into Python memory, which
 keeps this workable for large-scale (multi-GB) inputs.
 """
+import argparse
 import os
 import shutil
 import subprocess
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-IN_DIR = "data01"
-OUT_DIR = "data02"
-TMP_DIR = os.path.join(OUT_DIR, ".sort_tmp")
+STAGE_IN = "data01"
+STAGE_OUT = "data02"
 
 
 def out_name_for(in_name, suffix):
@@ -78,19 +78,27 @@ def process_file(in_path, graph_out_path, literal_out_path, tmp_dir):
 
 
 def main():
-    os.makedirs(OUT_DIR, exist_ok=True)
-    os.makedirs(TMP_DIR, exist_ok=True)
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True,
+                         help="dataset name, e.g. 'chembl' -- reads data01/<dataset>/, writes data02/<dataset>/")
+    args = parser.parse_args()
 
-    in_files = sorted(f for f in os.listdir(IN_DIR) if f.endswith('.tsv'))
+    in_dir = os.path.join(STAGE_IN, args.dataset)
+    out_dir = os.path.join(STAGE_OUT, args.dataset)
+    tmp_dir = os.path.join(out_dir, ".sort_tmp")
+    os.makedirs(out_dir, exist_ok=True)
+    os.makedirs(tmp_dir, exist_ok=True)
+
+    in_files = sorted(f for f in os.listdir(in_dir) if f.endswith('.tsv'))
     if not in_files:
-        print(f"No .tsv files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .tsv files found in {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
     jobs = []
     for name in in_files:
-        in_path = os.path.join(IN_DIR, name)
-        graph_out_path = os.path.join(OUT_DIR, out_name_for(name, 'graph'))
-        literal_out_path = os.path.join(OUT_DIR, out_name_for(name, 'literal'))
+        in_path = os.path.join(in_dir, name)
+        graph_out_path = os.path.join(out_dir, out_name_for(name, 'graph'))
+        literal_out_path = os.path.join(out_dir, out_name_for(name, 'literal'))
         jobs.append((in_path, graph_out_path, literal_out_path))
 
     max_workers = min(len(jobs), os.cpu_count() or 1)
@@ -99,7 +107,7 @@ def main():
     try:
         with ProcessPoolExecutor(max_workers=max_workers) as pool:
             futures = {
-                pool.submit(process_file, in_path, graph_out_path, literal_out_path, TMP_DIR): in_path
+                pool.submit(process_file, in_path, graph_out_path, literal_out_path, tmp_dir): in_path
                 for in_path, graph_out_path, literal_out_path in jobs
             }
             for fut in as_completed(futures):
@@ -111,7 +119,7 @@ def main():
                 except Exception as e:
                     print(f"FAIL {in_path}: {e}", file=sys.stderr)
     finally:
-        shutil.rmtree(TMP_DIR, ignore_errors=True)
+        shutil.rmtree(tmp_dir, ignore_errors=True)
 
     print("Done.", file=sys.stderr)
 

@@ -22,8 +22,8 @@ import os
 import sys
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
-IN_DIR = "data02"
-OUT_FILE = "summary03.txt"
+STAGE_DIR = "data02"
+SUMMARY_DIR = "summaries"
 DEFAULT_SEP2 = "###"
 PRE_URI = True
 
@@ -75,6 +75,7 @@ def process_file(in_path, sep2, pre_uri):
 
 def main():
     parser = argparse.ArgumentParser()
+    parser.add_argument('--dataset', required=True, help="dataset name, e.g. 'chembl'")
     parser.add_argument('--sep2', default=DEFAULT_SEP2,
                          help=f"separator used by 03to_tag2.py to join pairs (and the optional "
                               f"leading key segment) together (default: {DEFAULT_SEP2!r})")
@@ -86,14 +87,19 @@ def main():
                                 help="03to_tag2.py did not prepend key text to the doc string")
     args = parser.parse_args()
 
-    in_files = sorted(f for f in os.listdir(IN_DIR) if f.endswith('.doc.tsv'))
+    in_dir = os.path.join(STAGE_DIR, args.dataset)
+    out_dir = os.path.join(SUMMARY_DIR, args.dataset)
+    os.makedirs(out_dir, exist_ok=True)
+    out_file = os.path.join(out_dir, "summary03.txt")
+
+    in_files = sorted(f for f in os.listdir(in_dir) if f.endswith('.doc.tsv'))
     if not in_files:
-        print(f"No .doc.tsv files found in {IN_DIR}/", file=sys.stderr)
+        print(f"No .doc.tsv files found in {in_dir}/", file=sys.stderr)
         sys.exit(1)
 
-    in_paths = [os.path.join(IN_DIR, name) for name in in_files]
+    in_paths = [os.path.join(in_dir, name) for name in in_files]
     max_workers = min(len(in_paths), os.cpu_count() or 1)
-    print(f"Summarizing {len(in_paths)} files in {IN_DIR}/ with {max_workers} workers "
+    print(f"Summarizing {len(in_paths)} files in {in_dir}/ with {max_workers} workers "
           f"(sep2={args.sep2!r}, pre_uri={args.pre_uri})...", file=sys.stderr)
 
     results = []
@@ -124,8 +130,8 @@ def main():
     def avg(total, count):
         return (total / count) if count else 0.0
 
-    with open(OUT_FILE, 'w', encoding='utf-8') as out:
-        out.write(f"Summary of {IN_DIR}/*.doc.tsv ({len(results)} files)\n")
+    with open(out_file, 'w', encoding='utf-8') as out:
+        out.write(f"Summary of {in_dir}/*.doc.tsv ({len(results)} files)\n")
         out.write("=" * 60 + "\n\n")
 
         for r in results:
@@ -151,7 +157,7 @@ def main():
                   f"min={min(doc_len_mins) if doc_len_mins else None}, "
                   f"max={max(doc_len_maxs) if doc_len_maxs else None}\n")
 
-    print(f"Wrote {OUT_FILE}", file=sys.stderr)
+    print(f"Wrote {out_file}", file=sys.stderr)
     print("Done.", file=sys.stderr)
 
 
