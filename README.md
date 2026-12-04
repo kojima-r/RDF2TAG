@@ -1,9 +1,10 @@
 # RDF2TAG
 
 RDF Portal (https://rdfportal.org/) が公開している各データセットの N-Triples を取得し、
-TSV 化 → グラフ／文書への分割・結合を経て「ノードに紐づくテキスト（doc）付きのタグ付きトリプル」
-を生成するパイプラインと、その成果物を使って知識グラフ埋め込み（KGE）モデルのベンチマークを
-行う一式のコード・データをまとめたリポジトリです。
+TSV 化 → グラフ／文書への分割・結合を経て **TAG（Text Attributed Graph：ノードに
+テキストが紐づいたグラフ）** 形式のタグ付きトリプルを生成するパイプラインと、その成果物を
+使って知識グラフ埋め込み（KGE）モデルのベンチマークを行う一式のコード・データをまとめた
+リポジトリです。
 
 以下、ディレクトリ・ファイルごとに「現在それが何をするものか」を説明します。
 
@@ -75,10 +76,44 @@ benchmark_full/data/, results/ （KGE 学習用データとベンチマーク結
 | `data00/<dataset>/` | ダウンロードした生の `*.nt.gz`（サブディレクトリ構造があるデータセットはそのまま保持）。 |
 | `data01/<dataset>/` | 6 列 TSV 化された中間データ。 |
 | `data02/<dataset>/` | `*.graph.tsv`（URI-URI の行）・`*.literal.tsv`（URI-LITERAL の行、ソート済み）・`*.doc.tsv`（ノードごとの集約ドキュメント）。 |
-| `data03/<dataset>/` | 最終成果物の `batch*.tag.tsv`（graph と doc を結合した 8 列データ）。このパイプラインの最終出力であり、後続のベンチマーク処理の入力になる。 |
+| `data03/<dataset>/` | 最終成果物の `batch*.tag.tsv`（graph と doc を結合した 8 列データ、詳細は次節）。このパイプラインの最終出力であり、後続のベンチマーク処理の入力になる。 |
 | `.pipeline_state/<dataset>/` | 各ステージ（`00download.done` など）の完了マーカー。空ファイルで、存在すること自体が「完了」を意味する。 |
 | `summaries/<dataset>/` | 各 `*summary*.py` が出力するテキスト集計・グラフ画像。 |
 | `logs/` | `run_all_datasets.py` 自体のログ（`run_all_datasets.log` など）と、`logs/pipeline/<dataset>/` 以下に各ステージ・各データセットごとの実行ログ。 |
+
+### `data03/*.tag.tsv` の詳細（TAG 形式）
+
+パイプラインの最終出力。**8 列タブ区切り**で、RDF のトリプル（node1 --relation--> node2）
+1件につき、両端のノードに紐づく doc 文字列を付加した 1 行になっています。
+
+| 列 | 内容 |
+| --- | --- |
+| 1 | node1 タイプ（`URI` / `LITERAL`） |
+| 2 | relation タイプ |
+| 3 | node2 タイプ |
+| 4 | node1 ID（URI） |
+| 5 | relation ID（URI） |
+| 6 | node2 ID（URI） |
+| 7 | node1 に紐づく doc 文字列 |
+| 8 | node2 に紐づく doc 文字列 |
+
+**doc 文字列（列 7・8）の区切り文字**: `03to_tag2.py` が、そのノードを node1 とする
+他の全トリプル（`*.literal.tsv` 由来）を1つの文字列に集約したもので、次の形式です。
+
+```
+<ノード自身の URI>###<relation1の URI>|||<値1>###<relation2の URI>|||<値2>### ...
+```
+
+- 先頭セグメントはノード自身の URI（`|||` は含まない）。
+- 2 番目以降の各セグメントは `relation の URI` と `値` を `|||`（セグメント内の区切り、
+  `03to_tag2.py --sep1`、既定値）で連結したもの。
+- セグメント同士は `###`（セグメント間の区切り、`03to_tag2.py --sep2`、既定値）で連結。
+
+例（`chembl` の実データより、一部省略）:
+
+```
+http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk/terms/chembl#chemblId|||CHEMBL14130###http://www.w3.org/2000/01/rdf-schema#label|||P-NITROPHENOL### ...
+```
 
 ---
 
