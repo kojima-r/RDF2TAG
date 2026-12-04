@@ -1,0 +1,135 @@
+# RDF2TAG
+
+RDF Portal (https://rdfportal.org/) が公開している各データセットの N-Triples を取得し、
+TSV 化 → グラフ／文書への分割・結合を経て「ノードに紐づくテキスト（doc）付きのタグ付きトリプル」
+を生成するパイプラインと、その成果物を使って知識グラフ埋め込み（KGE）モデルのベンチマークを
+行う一式のコード・データをまとめたリポジトリです。
+
+以下、ディレクトリ・ファイルごとに「現在それが何をするものか」を説明します。
+
+## 全体の処理の流れ
+
+```
+data00/ (生 .nt.gz)
+   │ 01to_tsv.py
+   ▼
+data01/ (6列 TSV)
+   │ 02to_tag1.py
+   ▼
+data02/ (*.graph.tsv / *.literal.tsv)
+   │ 03to_tag2.py
+   ▼
+data02/ (*.doc.tsv が追加生成される)
+   │ 04to_tag3.py
+   ▼
+data03/ (*.tag.tsv … doc 付きの最終トリプル)
+   │ benchmark_full/data_prep_data03.py → run_data03.py
+   ▼
+benchmark_full/data/, results/ （KGE 学習用データとベンチマーク結果）
+```
+
+各段階は `.pipeline_state/<dataset>/<stage>.done` というマーカーファイルで完了済みかどうかを
+管理しており、同じコマンドを何度実行しても未完了の部分だけが再実行されます（中断・再実行に
+対して安全な設計）。
+
+---
+
+## リポジトリ直下のスクリプト
+
+### パイプライン本体（00〜04）
+
+| ファイル | 役割 |
+|---|---|
+| `00download.py` | RDF Portal から `*.nt.gz` を `data00/<dataset>/` にダウンロードする。 |
+| `01to_tsv.py` | `data00/` の N-Triples を 6 列（node1種別・relation種別・node2種別・node1・relation・node2）の TSV に変換し `data01/` に出力する。 |
+| `02to_tag1.py` | `data01/` の TSV を、node2 が URI の行（`*.graph.tsv`）と LITERAL の行（`*.literal.tsv`、ソート済み）に振り分けて `data02/` に出力する。 |
+| `03to_tag2.py` | `data02/*.literal.tsv` を node1 ごとに集約し、1ノードにつき1行の「ドキュメント」（そのノードが持つ relation/value の並び）として `data02/*.doc.tsv` に出力する。 |
+| `04to_tag3.py` | `data02/*.graph.tsv` と `data02/*.doc.tsv` を結合（inner join）し、各エッジの node1・node2 それぞれに紐づく doc 文字列を付加した 8 列の最終データを `data03/*.tag.tsv` に出力する。DuckDB（ディスクバック接続）を使用し、バッチ単位でコネクションを張り直すことで大規模データでも安定して動作するようにしている。 |
+
+### サマリー生成（各ステージの統計・グラフ）
+
+| ファイル | 役割 |
+|---|---|
+| `01summary.py` | `data01/` の行数・ノード種別分布などを集計し `summaries/<dataset>/summary01.txt` に出力する。 |
+| `02summary.py` | `data02/*.graph.tsv` / `*.literal.tsv` の行数・relation種類数などを集計し `summaries/<dataset>/summary02.txt` に出力する。 |
+| `03summary.py` | `data02/*.doc.tsv` のペア数・文字列長などを集計し `summaries/<dataset>/summary03.txt` に出力する。 |
+| `04summary.py` | `data03/*.tag.tsv` の行数・doc 結合率などを集計し `summaries/<dataset>/summary04.txt` に出力する。 |
+| `04summary_hist.py` | `data03/*.tag.tsv` の doc1/doc2 の文字列長ヒストグラムを `summaries/<dataset>/summary04_hist.png` に出力する。 |
+| `04summary_edge.py` | `data03/*.tag.tsv` における relation（エッジ種別）の出現頻度を集計し、`summaries/<dataset>/summary04_edge.txt` と棒グラフ `summary04_edge.png` を出力する。 |
+
+### オーケストレーション・ユーティリティ
+
+| ファイル | 役割 |
+|---|---|
+| `run_pipeline.py` | 1 データセットに対して 00〜04 の各ステージとサマリー生成をまとめて実行するドライバ。各ステージは `.pipeline_state/` のマーカーを見て完了済みならスキップする。 |
+| `run_all_datasets.py` | RDF Portal 上の全データセットに対して `run_pipeline.py` を順番に実行するマスタードライバ。1 つのデータセットが失敗しても次に進む。 |
+| `rdfportal_registry.py` | RDF Portal の N-Triples 一覧ページからデータセット名の一覧を取得し、`rdfportal_datasets.json` にキャッシュする。 |
+| `rdfportal_datasets.json` | `rdfportal_registry.py` が生成する、RDF Portal 上の既知データセット名一覧のキャッシュファイル。 |
+
+---
+
+## データ・状態用ディレクトリ
+
+| ディレクトリ | 内容 |
+|---|---|
+| `data00/<dataset>/` | ダウンロードした生の `*.nt.gz`（サブディレクトリ構造があるデータセットはそのまま保持）。 |
+| `data01/<dataset>/` | 6 列 TSV 化された中間データ。 |
+| `data02/<dataset>/` | `*.graph.tsv`（URI-URI の行）・`*.literal.tsv`（URI-LITERAL の行、ソート済み）・`*.doc.tsv`（ノードごとの集約ドキュメント）。 |
+| `data03/<dataset>/` | 最終成果物の `batch*.tag.tsv`（graph と doc を結合した 8 列データ）。このパイプラインの最終出力であり、後続のベンチマーク処理の入力になる。 |
+| `.pipeline_state/<dataset>/` | 各ステージ（`00download.done` など）の完了マーカー。空ファイルで、存在すること自体が「完了」を意味する。 |
+| `summaries/<dataset>/` | 各 `*summary*.py` が出力するテキスト集計・グラフ画像。 |
+| `logs/` | `run_all_datasets.py` 自体のログ（`run_all_datasets.log` など）と、`logs/pipeline/<dataset>/` 以下に各ステージ・各データセットごとの実行ログ。 |
+
+---
+
+## `benchmark_full/` — 本番運用中の KGE ベンチマーク
+
+`data03/*.tag.tsv` が揃ったデータセットに対して、知識グラフ埋め込み（KGE）モデルの学習・評価を
+行う、現在稼働中のベンチマーク一式。`run_all_benchmarks_loop.sh` によって継続的に巡回実行されている。
+
+| ファイル / ディレクトリ | 役割 |
+|---|---|
+| `data_prep_data03.py` | 任意のデータセットの `data03/*.tag.tsv` 全件から、語彙（entity2id / relation2id）の抽出と train/valid/test 分割を行う。超大規模データセット（数十億トリプル級）でもメモリに乗り切るよう、ディスク上の mmap＋二分探索（`DiskIdIndex`）や外部ソート（`SortedKeySet`）といった、メモリ使用量を抑えた実装になっている。 |
+| `run_data03.py` | `data_prep_data03.py` が用意したデータを使い、8 種類の KGE モデル（`models.py`）を負例サンプリング方式（`train_eval_ns.py`）で学習・評価するグリッドランナー。結果は `results/results_<dataset>.jsonl` に追記される。エンティティ数が巨大すぎて GPU メモリに収まらないと判断した場合は、学習を行わず安全にスキップする。 |
+| `models.py` | 8 種類の KGE スコアリングモデルの実装（全モデル共通のインターフェースを持ち、同一の学習・評価ループで扱える）。 |
+| `train_eval.py` | 1-vs-all（全エンティティに対する softmax）方式の学習・フィルタ済みランキング評価の共通実装。比較的小規模なデータセット（`run_openbiolink.py` など）で使用。 |
+| `train_eval_ns.py` | エンティティ数が膨大で 1-vs-all が現実的でないデータセット向けの、負例サンプリング方式の学習・サンプリング評価の共通実装（`run_data03.py` が使用）。 |
+| `splits.py` | トリプル集合から train/valid/test を分割するユーティリティ（`random` / `random_clean` の2方式）。`random_clean` はノードペアの漏洩（train にある (h,t) ペアが valid/test にも現れる）を除去する。 |
+| `data_prep_openbiolink.py` / `run_openbiolink.py` | 外部の参照データセット OpenBioLink を同じ枠組みで学習・評価するための一式（固定の比較対象として利用）。 |
+| `mem_guard.py` | 長時間動作する学習プロセス自身の RSS＋swap 使用量を監視し、システム全体のメモリ上限に近づいたら即座にプロセスを終了させる安全装置。 |
+| `run_all_benchmarks.py` | 00〜04 パイプラインが完了している全データセットに対して `data_prep_data03.py` → `run_data03.py` を順に実行するドライバ。 |
+| `run_all_benchmarks_loop.sh` | `run_all_benchmarks.py` を一定間隔（デフォルト 1800 秒）で繰り返し実行し続けるループスクリプト。新しくパイプラインが完了したデータセットを自動的に拾ってベンチマークする、現在稼働中の常駐プロセス。 |
+| `make_report.py` | `results/*.jsonl` と `data/<dataset>/<split>/stats.json` から `report.html`（ベンチマーク結果レポート）を生成する。 |
+| `data/<dataset>/` | `data_prep_data03.py` の出力一式：`entity2id.tsv` / `relation2id.tsv`（語彙）、`proj/` `vocab_parts/`（中間データ）、`random/` `random_clean/`（各分割方式の `train.tsv` / `valid.tsv` / `test.tsv` と `stats.json`）。 |
+| `results/results_<dataset>.jsonl` | `run_data03.py` が追記していく、(データセット, 分割方式, モデル) ごとの学習・評価結果。 |
+| `logs/` | `data_prep_data03.py` / `run_data03.py` の実行ログ（データセットごと）。 |
+| `report.html` | `make_report.py` が生成するベンチマーク結果の HTML レポート。 |
+
+## `benchmark/` — 小規模・探索的なベンチマーク一式
+
+`benchmark_full/` と同じ構成要素（`models.py` / `train_eval.py` / `splits.py` など）を持つ、
+より小規模なデータ（ハブノード周辺のサブサンプリングなど）向けのベンチマーク一式。
+現在の本番運用は `benchmark_full/` 側で行われている。
+
+---
+
+## `report/` — 進捗・状態レポートの生成
+
+パイプラインやベンチマークの実行結果（ログ・サマリー・状態ファイル）だけを読み取り、
+何も実行・変更せずに HTML レポートを組み立てるスクリプト群。
+
+| ファイル | 役割 |
+|---|---|
+| `build_dataset_report.py` | `summaries/` `.pipeline_state/` `benchmark_full/{data,results}/` を集計し、各データセットの 00〜04 パイプラインの進捗と KGE ベンチマークの状況をまとめた `dataset_report.html` を生成する。 |
+| `build_work_report.py` | `logs/` `summaries/` `benchmark_full/logs/` を集計し、各ステージの所要時間・ディスク使用量・失敗状況などインフラ運用目線のレポート `work_report.html` を生成する。 |
+| `common.py` | 上記 2 つのレポート生成スクリプトが共有するパース処理・グラフ描画（インライン SVG）のヘルパー。 |
+| `dataset_report.html` / `work_report.html` | 上記スクリプトの出力。パイプラインが進むたびに再生成することで最新の状態を反映できる。 |
+
+---
+
+## `viewer/` — データ可視化ビューワー
+
+| ファイル | 役割 |
+|---|---|
+| `prepare_data.py` | `data03/*.tag.tsv` から一部のエッジをランダムサンプリングし、ブラウザで描画可能なサイズのグラフ JSON（`data/graph.json`）を生成する。 |
+| `index.html` | `data/graph.json` を cosmos.gl で描画する、ブラウザ上のグラフビューワー。 |
