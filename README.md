@@ -82,34 +82,70 @@ benchmark_full/data/, results/ （KGE 学習用データとベンチマーク結
 
 ---
 
-## `benchmark_full/` — 本番運用中の KGE ベンチマーク
+## `benchmark_full/` — データセットごとの KGE ベンチマーク
 
-`data03/*.tag.tsv` が揃ったデータセットに対して、知識グラフ埋め込み（KGE）モデルの学習・評価を
-行う、現在稼働中のベンチマーク一式。`run_all_benchmarks_loop.sh` によって継続的に巡回実行されている。
+`data03/*.tag.tsv` が揃ったデータセットそれぞれに対して、知識グラフ埋め込み（KGE）モデルの
+学習・評価を行う一式。
 
 | ファイル / ディレクトリ | 役割 |
 |---|---|
-| `data_prep_data03.py` | 任意のデータセットの `data03/*.tag.tsv` 全件から、語彙（entity2id / relation2id）の抽出と train/valid/test 分割を行う。超大規模データセット（数十億トリプル級）でもメモリに乗り切るよう、ディスク上の mmap＋二分探索（`DiskIdIndex`）や外部ソート（`SortedKeySet`）といった、メモリ使用量を抑えた実装になっている。 |
-| `run_data03.py` | `data_prep_data03.py` が用意したデータを使い、8 種類の KGE モデル（`models.py`）を負例サンプリング方式（`train_eval_ns.py`）で学習・評価するグリッドランナー。結果は `results/results_<dataset>.jsonl` に追記される。エンティティ数が巨大すぎて GPU メモリに収まらないと判断した場合は、学習を行わず安全にスキップする。 |
+| `data_prep_data03.py` | `data03/*.tag.tsv` から `data/<dataset>/` を生成する（生成方法は次節参照）。 |
+| `run_data03.py` | `data/<dataset>/` を使い、8 種類の KGE モデル（`models.py`）を負例サンプリング方式（`train_eval_ns.py`）で学習・評価するグリッドランナー。結果は `results/results_<dataset>.jsonl` に追記される。エンティティ数が多すぎて GPU メモリに収まらないと判断した場合は、学習を行わず安全にスキップする（詳細は後述）。 |
 | `models.py` | 8 種類の KGE スコアリングモデルの実装（全モデル共通のインターフェースを持ち、同一の学習・評価ループで扱える）。 |
 | `train_eval.py` | 1-vs-all（全エンティティに対する softmax）方式の学習・フィルタ済みランキング評価の共通実装。比較的小規模なデータセット（`run_openbiolink.py` など）で使用。 |
 | `train_eval_ns.py` | エンティティ数が膨大で 1-vs-all が現実的でないデータセット向けの、負例サンプリング方式の学習・サンプリング評価の共通実装（`run_data03.py` が使用）。 |
 | `splits.py` | トリプル集合から train/valid/test を分割するユーティリティ（`random` / `random_clean` の2方式）。`random_clean` はノードペアの漏洩（train にある (h,t) ペアが valid/test にも現れる）を除去する。 |
 | `data_prep_openbiolink.py` / `run_openbiolink.py` | 外部の参照データセット OpenBioLink を同じ枠組みで学習・評価するための一式（固定の比較対象として利用）。 |
-| `mem_guard.py` | 長時間動作する学習プロセス自身の RSS＋swap 使用量を監視し、システム全体のメモリ上限に近づいたら即座にプロセスを終了させる安全装置。 |
+| `mem_guard.py` | 長時間動作する学習プロセス自身の RSS＋swap 使用量を監視し、システム全体のメモリ上限に近づいたら即座にプロセスを終了させる安全装置（GPU メモリではなく、ホストの RAM＋swap を見るもの）。 |
 | `run_all_benchmarks.py` | 00〜04 パイプラインが完了している全データセットに対して `data_prep_data03.py` → `run_data03.py` を順に実行するドライバ。 |
-| `run_all_benchmarks_loop.sh` | `run_all_benchmarks.py` を一定間隔（デフォルト 1800 秒）で繰り返し実行し続けるループスクリプト。新しくパイプラインが完了したデータセットを自動的に拾ってベンチマークする、現在稼働中の常駐プロセス。 |
+| `run_all_benchmarks.sh` | `run_all_benchmarks.py` を一度だけ実行するシェルスクリプト（`./run_all_benchmarks.sh`）。新しくパイプラインが完了したデータセットが増えたタイミングなどで、必要なときに手動で実行する。 |
 | `make_report.py` | `results/*.jsonl` と `data/<dataset>/<split>/stats.json` から `report.html`（ベンチマーク結果レポート）を生成する。 |
-| `data/<dataset>/` | `data_prep_data03.py` の出力一式：`entity2id.tsv` / `relation2id.tsv`（語彙）、`proj/` `vocab_parts/`（中間データ）、`random/` `random_clean/`（各分割方式の `train.tsv` / `valid.tsv` / `test.tsv` と `stats.json`）。 |
+| `data/<dataset>/` | `data_prep_data03.py` の出力一式（生成方法は次節参照）：`entity2id.tsv` / `relation2id.tsv`（語彙）、`proj/` `vocab_parts/`（中間データ）、`random/` `random_clean/`（各分割方式の `train.tsv` / `valid.tsv` / `test.tsv` と `stats.json`）。 |
 | `results/results_<dataset>.jsonl` | `run_data03.py` が追記していく、(データセット, 分割方式, モデル) ごとの学習・評価結果。 |
 | `logs/` | `data_prep_data03.py` / `run_data03.py` の実行ログ（データセットごと）。 |
 | `report.html` | `make_report.py` が生成するベンチマーク結果の HTML レポート。 |
 
-## `benchmark/` — 小規模・探索的なベンチマーク一式
+### `benchmark_full/data/<dataset>/` の生成方法
 
-`benchmark_full/` と同じ構成要素（`models.py` / `train_eval.py` / `splits.py` など）を持つ、
-より小規模なデータ（ハブノード周辺のサブサンプリングなど）向けのベンチマーク一式。
-現在の本番運用は `benchmark_full/` 側で行われている。
+`data_prep_data03.py --dataset <dataset> --stage all` を実行すると、`data03/<dataset>/*.tag.tsv`
+（全シャード、サブサンプリングなし）から以下の5ステージを順に実行し、`data/<dataset>/` 以下に
+出力する。各ステージは出力が既にあればスキップされるため、中断しても安全に再実行できる
+（`--stage N` で特定ステージのみ実行することも可能）。
+
+1. **stage1（射影）**: シャードごとに並列実行。各 `*.tag.tsv` の head/relation/tail 列（テキスト）
+   を抽出して `data/<dataset>/proj/<shard>.tsv` に書き出すと同時に、そのシャード内で重複排除した
+   エンティティ／リレーションの一覧を `data/<dataset>/vocab_parts/<shard>.{ent,rel}.txt` に書き出す。
+2. **stage2（語彙統合）**: 外部ソート（`sort -u`）で全シャード分の vocab_parts を統合・重複排除し、
+   `entities_sorted.txt` / `relations_sorted.txt` を作成。その行番号をそのまま ID として
+   `entity2id.tsv` / `relation2id.tsv`（`id\tlabel` 形式）を生成する。
+3. **stage3（ID変換・分割）**: entity2id / relation2id をメモリ上にロードし、シャードを固定順で
+   1パス処理しながら各トリプルを ID 化。`random.Random(42)` を1トリプルごとに1回進めて
+   80/10/10 の比率で train/valid/test に振り分け、`data/<dataset>/random/{train,valid,test}.tsv`
+   （ID 化済みトリプル）に書き出す。
+4. **stage4（inductive-safe クリーンアップ）**: valid/test に含まれるトリプルのうち、train に
+   一度も出現しないエンティティ／リレーションを参照するものを train 側に移動し、
+   `random/{train,valid,test}.tsv` を更新する。
+5. **stage5（random_clean）**: stage3/4 で確定した `random/` の分割に対し、ノードペア漏洩
+   （train にある (head, tail) ペアが valid/test にも現れること）を除去したバージョンを
+   `data/<dataset>/random_clean/{train,valid,test}.tsv` として別途生成する。
+
+超大規模データセット（数十億トリプル級）でもメモリに乗り切るよう、stage3 以降の
+エンティティ／リレーション ID 照合はディスク上の mmap＋二分探索（`DiskIdIndex`）や
+外部ソート（`SortedKeySet`）を用いた、メモリ使用量を抑えた実装になっている。
+
+### 大規模データセットの除外（GPU メモリによる事前判定）
+
+`run_data03.py` は学習グリッドを開始する前に、`entity2id.tsv` の行数（エンティティ数）から
+ピーク GPU メモリ使用量を見積もり、GPU の実使用可能容量を超えると判断した場合はそのデータセット
+全体をスキップする（確実に失敗する学習のために、多時間かかるバンドル読み込みを繰り返す無駄を
+避けるため）。
+
+- 見積もり式: `ピーク使用量(byte) = entity数 × dim × (62e9 / (83,960,622 × 60))`
+  （dim=60 固定。係数は chembl の実測値 —— 83,960,622 エンティティ・dim=60 で全8モデル中の
+  ピークが約 62GB だったこと —— から算出した、エンティティ数・dim に対して線形なキャリブレーション）。
+- 実使用可能容量 = GPU 総メモリ × **80%**（残り20%はアクティベーションやメモリ断片化などの
+  ための余白）。
+- 見積もりピークがこの実使用可能容量を超えるデータセットは、学習を一切行わずスキップする。
 
 ---
 
