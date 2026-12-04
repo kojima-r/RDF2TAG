@@ -28,10 +28,14 @@ clearly separate section for that reason.
 import argparse
 import json
 import os
+import subprocess
 import sys
 import time
 
+import torch
+
 from models import MODEL_REGISTRY
+import mem_guard
 import train_eval_ns
 
 SPLITS = ["random", "random_clean"]
@@ -64,6 +68,49 @@ HPARAMS = dict(dim=60, epochs=30, batch_size=8192, lr=1e-2, weight_decay=1e-6,
                eval_batch_size=2048, seed=42,
                val_subsample_size=20000, test_subsample_size=100000)
 
+# Oversized-dataset guard: without this, a dataset whose entity table can
+# never fit in GPU memory at this dim (e.g. wikidata's 1.44B entities) gets
+# relaunched by run_all_benchmarks_loop.sh on every sweep forever, each time
+# paying a multi-hour bundle-load just to OOM on every combo -- a permanent,
+# unbounded waste of GPU time for a result that can never succeed. We check
+# entity count up front (before the costly bundle load) and skip the whole
+# dataset if the heaviest model's peak usage is estimated to exceed this
+# GPU's capacity.
+#
+# The per-(entity,dim) byte cost below is calibrated from the real measurement
+# documented above: chembl's 83,960,622 entities peaked at ~62GB across all 8
+# models at dim=60 (param + 2 SparseAdam moments, converged to ~full-table
+# coverage -- see the comment above HPARAMS). This is linear in
+# num_entities * dim, so it scales to any dataset/dim combination.
+_CALIBRATION_ENTITIES = 83_960_622
+_CALIBRATION_DIM = 60
+_CALIBRATION_PEAK_BYTES = 62e9
+_BYTES_PER_ENTITY_DIM = _CALIBRATION_PEAK_BYTES / (_CALIBRATION_ENTITIES * _CALIBRATION_DIM)
+_GPU_MEM_SAFETY_FRACTION = 0.8  # leave headroom for activations/fragmentation/other tenants
+_FALLBACK_GPU_CAPACITY_BYTES = 93.10 * 1024 ** 3  # this box's H100 NVL, used if CUDA isn't visible
+
+
+def count_lines(path):
+    """Fast line count via `wc -l` (falls back to a plain Python loop); used to get
+    a dataset's entity count without loading the full bundle, which for an
+    oversized dataset would itself cost a multi-hour read for nothing."""
+    try:
+        out = subprocess.run(['wc', '-l', path], capture_output=True, text=True, check=True).stdout
+        return int(out.split()[0])
+    except (subprocess.CalledProcessError, FileNotFoundError, ValueError, IndexError):
+        with open(path, 'r', encoding='utf-8') as f:
+            return sum(1 for _ in f)
+
+
+def gpu_capacity_bytes():
+    if torch.cuda.is_available():
+        return torch.cuda.get_device_properties(0).total_memory
+    return _FALLBACK_GPU_CAPACITY_BYTES
+
+
+def estimate_peak_gpu_bytes(num_entities, dim):
+    return num_entities * dim * _BYTES_PER_ENTITY_DIM
+
 
 def load_done(results_path):
     done = set()
@@ -87,10 +134,17 @@ def main():
     parser.add_argument('--results-path', default=None,
                          help="default: results/results_<dataset>.jsonl")
     parser.add_argument('--device', default=train_eval_ns.DEVICE)
+    parser.add_argument('--mem-fraction', type=float, default=0.8,
+                         help="hard-exit this process if its own RSS+swap usage exceeds this "
+                              "fraction of total system RAM+swap (see mem_guard.py); set to a "
+                              "value >=1 (e.g. 999) to disable")
     for key, default in HPARAMS.items():
         parser.add_argument(f"--{key.replace('_', '-')}", type=type(default) if default is not None else str,
                              default=default)
     args = parser.parse_args()
+
+    if args.mem_fraction < 1:
+        mem_guard.start(fraction=args.mem_fraction, label=args.dataset)
 
     if args.results_path is None:
         args.results_path = os.path.join("results", f"results_{args.dataset}.jsonl")
@@ -102,6 +156,22 @@ def main():
         print(f"[{args.dataset}] {entity2id_path} not found -- run "
               f"`python3 data_prep_data03.py --dataset {args.dataset} --stage all` first.", file=sys.stderr)
         sys.exit(1)
+
+    num_entities = count_lines(entity2id_path)
+    estimated_peak_bytes = estimate_peak_gpu_bytes(num_entities, args.dim)
+    capacity_bytes = gpu_capacity_bytes()
+    usable_bytes = capacity_bytes * _GPU_MEM_SAFETY_FRACTION
+    if estimated_peak_bytes > usable_bytes:
+        print(f"[{args.dataset}] skipping: {num_entities:,} entities at dim={args.dim} is "
+              f"estimated to peak at {estimated_peak_bytes / 1e9:.0f} GB GPU memory (calibrated "
+              f"from chembl's {_CALIBRATION_ENTITIES:,} entities / {_CALIBRATION_PEAK_BYTES / 1e9:.0f} GB "
+              f"peak at dim={_CALIBRATION_DIM}), exceeding this GPU's usable capacity "
+              f"({usable_bytes / 1e9:.0f} GB = {_GPU_MEM_SAFETY_FRACTION * 100:.0f}% of "
+              f"{capacity_bytes / 1e9:.0f} GB total). Every combo would OOM regardless of model "
+              f"choice, so there is no point running the grid at this dim -- skipping instead of "
+              f"burning a multi-hour bundle-load + every combo on a guaranteed failure.",
+              file=sys.stderr)
+        sys.exit(0)
 
     os.makedirs(os.path.dirname(args.results_path), exist_ok=True)
     done = load_done(args.results_path)

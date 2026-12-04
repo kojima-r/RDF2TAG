@@ -152,7 +152,10 @@ def evaluate_sampled(model, triples, tail_filter, head_filter, num_entities,
             key = (h[i].item(), r[i].item())
             ti = t[i].item()
             others = tail_filter.get(key)
-            if not others:
+            # NOTE: tail_filter.get() returns a numpy array (or None), never an
+            # empty-but-truthy-checkable container -- `if not others:` would
+            # raise ValueError on a multi-element array, so check `is None`.
+            if others is None:
                 continue
             for j, cid in enumerate(cand_cpu[i]):
                 if j == 0:
@@ -176,7 +179,8 @@ def evaluate_sampled(model, triples, tail_filter, head_filter, num_entities,
             key = (r[i].item(), t[i].item())
             hi = h[i].item()
             others = head_filter.get(key)
-            if not others:
+            # See the tail-direction branch above for why this must be `is None`.
+            if others is None:
                 continue
             for j, cid in enumerate(cand_cpu[i]):
                 if j == 0:
@@ -227,9 +231,11 @@ def load_dataset_bundle(dataset, split, seed=42, val_subsample_size=20000,
     test = load_id_triples(dataset, split, "test")
 
     if filter_source == 'train_valid_test':
-        tail_filter, head_filter = build_filters(train, valid, test)
+        tail_filter, head_filter = build_filters(train, valid, test,
+                                                  num_entities=num_entities, num_relations=num_relations)
     elif filter_source == 'train':
-        tail_filter, head_filter = build_filters(train)
+        tail_filter, head_filter = build_filters(train,
+                                                  num_entities=num_entities, num_relations=num_relations)
     else:
         raise ValueError(filter_source)
 

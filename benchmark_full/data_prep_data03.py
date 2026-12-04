@@ -54,11 +54,13 @@ Run `python3 data_prep_data03.py --dataset chembl --stage all` for the whole pip
 """
 import argparse
 import glob
+import mmap
 import os
 import random
 import subprocess
 import sys
 import time
+from collections import OrderedDict
 from concurrent.futures import ProcessPoolExecutor, as_completed
 
 RAW_DIR = None  # set from --dataset in main(): ../data03/<dataset>
@@ -215,6 +217,105 @@ def load_id_map(path):
     return mapping
 
 
+def _mmap_rfind_newline_before(mm, pos):
+    """Return the index of the last b'\\n' in mm[0:pos), or -1 if none.
+
+    mmap.rfind()'s `end` argument silently returns a wrong (wrapped) result
+    once `end` exceeds 2**32-1 on this platform/Python build (verified
+    directly against a 96GB file: mm.rfind(b'\\n', 0, 50409267227) returned a
+    position ~47GB too early, matching `end % 2**32` landing near an
+    unrelated newline). mm.find() with a large `start` is unaffected. Avoid
+    mm.rfind() entirely by slicing bounded windows -- slicing produces a
+    plain `bytes` object, immune to the bug -- and growing the window until
+    a newline is found.
+    """
+    window = 1 << 16
+    end = pos
+    while True:
+        start = end - window if end - window > 0 else 0
+        idx = mm[start:end].rfind(b'\n')
+        if idx != -1:
+            return start + idx
+        if start == 0:
+            return -1
+        end = start
+        window *= 2
+
+
+class DiskIdIndex:
+    """Label -> id lookup backed by a sorted "id\\tlabel" file (entity2id.tsv /
+    relation2id.tsv) via mmap + binary search, instead of loading the whole
+    file into a Python dict. entity2id.tsv's lines are sorted BY LABEL
+    (bytewise, matching stage2's `LC_ALL=C sort -u`) because its id is just
+    that sorted file's line number -- so bisecting directly on the raw file
+    is valid and needs no separate index structure.
+
+    At uniprot's scale (4.3B entities, 330GB entity2id.tsv) the plain dict
+    this replaced put the equivalent of the whole file's bytes into Python
+    object/hash-table overhead, which is what drove this process's RSS up to
+    ~90% of system RAM for a 20+ hour single-threaded stage. mmap'd pages are
+    OS page cache (reclaimable without swapping), and the small LRU below
+    bounds this process's own heap regardless of vocab size.
+    """
+
+    def __init__(self, path, cache_budget_bytes=2 * 1024 ** 3):
+        self._f = open(path, 'rb')
+        self._mm = mmap.mmap(self._f.fileno(), 0, access=mmap.ACCESS_READ)
+        self._size = self._mm.size()
+        self._cache = OrderedDict()
+        self._cache_budget = cache_budget_bytes
+        self._cache_bytes = 0
+
+    def close(self):
+        self._mm.close()
+        self._f.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def _line_at(self, pos):
+        mm = self._mm
+        start = _mmap_rfind_newline_before(mm, pos) + 1
+        end = mm.find(b'\n', pos)
+        if end == -1:
+            end = self._size
+        idb, labelb = mm[start:end].split(b'\t', 1)
+        return start, end, idb, labelb
+
+    def _lookup_disk(self, label_bytes):
+        lo, hi = 0, self._size
+        while lo < hi:
+            mid = (lo + hi) // 2
+            start, end, idb, cur_label = self._line_at(mid)
+            if cur_label == label_bytes:
+                return int(idb)
+            if cur_label < label_bytes:
+                lo = end + 1
+            else:
+                hi = start
+        raise KeyError(label_bytes)
+
+    def lookup(self, label):
+        label_bytes = label.encode('utf-8')
+        cached = self._cache.get(label_bytes)
+        if cached is not None:
+            self._cache.move_to_end(label_bytes)
+            return cached
+        idx = self._lookup_disk(label_bytes)
+        self._cache[label_bytes] = idx
+        self._cache_bytes += len(label_bytes) + 56  # rough dict-entry overhead
+        while self._cache_bytes > self._cache_budget and self._cache:
+            old_label, _ = self._cache.popitem(last=False)
+            self._cache_bytes -= len(old_label) + 56
+        return idx
+
+    def __getitem__(self, label):
+        return self.lookup(label)
+
+
 def stage3_convert_and_split(seed, ratios):
     entity2id_path = os.path.join(DATASET_DIR, "entity2id.tsv")
     relation2id_path = os.path.join(DATASET_DIR, "relation2id.tsv")
@@ -225,12 +326,12 @@ def stage3_convert_and_split(seed, ratios):
         print(f"[stage3] {done_marker} exists, skipping", file=sys.stderr)
         return
 
-    print("[stage3] loading entity2id/relation2id...", file=sys.stderr)
+    print("[stage3] opening entity2id (disk-backed, mmap+bisect) / loading relation2id...",
+          file=sys.stderr)
     t0 = time.time()
-    ent2id = load_id_map(entity2id_path)
-    rel2id = load_id_map(relation2id_path)
-    print(f"[stage3] loaded {len(ent2id)} entities, {len(rel2id)} relations in "
-          f"{time.time()-t0:.1f}s", file=sys.stderr)
+    rel2id = load_id_map(relation2id_path)  # tiny (handful of relations): fine as a dict
+    print(f"[stage3] {rel2id and len(rel2id)} relations loaded in {time.time()-t0:.1f}s",
+          file=sys.stderr)
 
     proj_dir = os.path.join(OUT_DIR, "proj")
     proj_paths = sorted(glob.glob(os.path.join(proj_dir, "*.tsv")))
@@ -242,14 +343,15 @@ def stage3_convert_and_split(seed, ratios):
     test_path = os.path.join(split_dir, "test.tsv.tmp")
     n_train = n_valid = n_test = 0
     t0 = time.time()
-    with open(train_path, 'w', encoding='utf-8') as ftrain, \
+    with DiskIdIndex(entity2id_path) as ent_index, \
+         open(train_path, 'w', encoding='utf-8') as ftrain, \
          open(valid_path, 'w', encoding='utf-8') as fvalid, \
          open(test_path, 'w', encoding='utf-8') as ftest:
         for pi, pp in enumerate(proj_paths, 1):
             with open(pp, 'r', encoding='utf-8') as fin:
                 for line in fin:
                     v1, v2, v3 = line.rstrip('\n').split('\t')
-                    h, r, t = ent2id[v1], rel2id[v2], ent2id[v3]
+                    h, r, t = ent_index.lookup(v1), rel2id[v2], ent_index.lookup(v3)
                     x = rng.random()
                     if x < ratios[0]:
                         ftrain.write(f"{h}\t{r}\t{t}\n")
@@ -380,7 +482,78 @@ def stage4_cleanup(dataset_name, split_dir_name="random", seed=DEFAULT_SEED):
 # the (stage3+4-finalized) "random" split's materialized id-triples
 # ---------------------------------------------------------------------------
 
-def stage5_random_clean(dataset_name, seed=DEFAULT_SEED):
+class SortedKeySet:
+    """Disk-backed membership test over a sorted, newline-delimited key file,
+    via mmap + binary search -- same approach as DiskIdIndex, but for pure
+    set membership (no payload) instead of label->id lookup.
+
+    Replaces stage5's old `blocked = set()` of "(h,t) node pair" tuples: at
+    uniprot's scale that plain Python set reached ~4.6 BILLION entries (an
+    anonymous allocation whose size scales with valid+test triple counts, not
+    bounded by anything), which is exactly the kind of unbounded,
+    dataset-scale-dependent memory growth this pass is meant to avoid. A
+    small bounded LRU absorbs repeat lookups of hot node pairs.
+    """
+
+    def __init__(self, path, cache_budget_bytes=512 * 1024 ** 2):
+        self._f = open(path, 'rb')
+        size = os.fstat(self._f.fileno()).st_size
+        self._mm = mmap.mmap(self._f.fileno(), 0, access=mmap.ACCESS_READ) if size > 0 else None
+        self._size = size
+        self._cache = OrderedDict()
+        self._cache_budget = cache_budget_bytes
+        self._cache_bytes = 0
+
+    def close(self):
+        if self._mm is not None:
+            self._mm.close()
+        self._f.close()
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *exc):
+        self.close()
+
+    def _line_at(self, pos):
+        mm = self._mm
+        start = _mmap_rfind_newline_before(mm, pos) + 1
+        end = mm.find(b'\n', pos)
+        if end == -1:
+            end = self._size
+        return start, end, mm[start:end]
+
+    def _contains_disk(self, key_bytes):
+        if self._mm is None:
+            return False
+        lo, hi = 0, self._size
+        while lo < hi:
+            mid = (lo + hi) // 2
+            start, end, cur = self._line_at(mid)
+            if cur == key_bytes:
+                return True
+            if cur < key_bytes:
+                lo = end + 1
+            else:
+                hi = start
+        return False
+
+    def contains(self, key):
+        key_bytes = key.encode('utf-8')
+        cached = self._cache.get(key_bytes)
+        if cached is not None:
+            self._cache.move_to_end(key_bytes)
+            return cached
+        found = self._contains_disk(key_bytes)
+        self._cache[key_bytes] = found
+        self._cache_bytes += len(key_bytes) + 56  # rough dict-entry overhead
+        while self._cache_bytes > self._cache_budget and self._cache:
+            old_key, _ = self._cache.popitem(last=False)
+            self._cache_bytes -= len(old_key) + 56
+        return found
+
+
+def stage5_random_clean(dataset_name, seed=DEFAULT_SEED, parallel=1):
     src_dir = os.path.join(DATASET_DIR, "random")
     dst_dir = os.path.join(DATASET_DIR, "random_clean")
     os.makedirs(dst_dir, exist_ok=True)
@@ -394,33 +567,42 @@ def stage5_random_clean(dataset_name, seed=DEFAULT_SEED):
     num_entities = _count_lines(entity2id_path)
     num_relations = _count_lines(relation2id_path)
 
-    print("[stage5] collecting blocked (h,t) node pairs from valid+test...", file=sys.stderr)
+    print("[stage5] collecting blocked (h,t) node pairs from valid+test "
+          "(disk-backed, sorted file instead of an in-memory set -- that set hit ~4.6B "
+          "entries on uniprot)...", file=sys.stderr)
     t0 = time.time()
-    blocked = set()
-    for name in ("valid", "test"):
-        with open(os.path.join(src_dir, f"{name}.tsv"), 'r', encoding='utf-8') as f:
-            for line in f:
-                h, r, t = line.rstrip('\n').split('\t')
-                hi, ti = int(h), int(t)
-                blocked.add((hi, ti))
-                blocked.add((ti, hi))
-    print(f"[stage5] {len(blocked)} blocked ordered pairs, {time.time()-t0:.1f}s", file=sys.stderr)
+    blocked_raw_path = os.path.join(dst_dir, "blocked_pairs.tmp")
+    n_pairs_written = 0
+    with open(blocked_raw_path, 'w', encoding='utf-8') as fout:
+        for name in ("valid", "test"):
+            with open(os.path.join(src_dir, f"{name}.tsv"), 'r', encoding='utf-8') as f:
+                for line in f:
+                    h, r, t = line.rstrip('\n').split('\t')
+                    fout.write(f"{h},{t}\n{t},{h}\n")
+                    n_pairs_written += 2
+    blocked_sorted_path = os.path.join(dst_dir, "blocked_pairs_sorted.txt")
+    _external_sort_unique(blocked_raw_path, blocked_sorted_path, parallel)
+    os.remove(blocked_raw_path)
+    print(f"[stage5] {n_pairs_written} raw pair entries written, deduped+sorted on disk, "
+          f"{time.time()-t0:.1f}s", file=sys.stderr)
 
     print("[stage5] filtering train...", file=sys.stderr)
     t0 = time.time()
     n_removed = 0
     n_kept_train = 0
     train_out = os.path.join(dst_dir, "train.tsv.tmp")
-    with open(os.path.join(src_dir, "train.tsv"), 'r', encoding='utf-8') as fin, \
+    with SortedKeySet(blocked_sorted_path) as blocked, \
+         open(os.path.join(src_dir, "train.tsv"), 'r', encoding='utf-8') as fin, \
          open(train_out, 'w', encoding='utf-8') as fout:
         for line in fin:
             h, r, t = line.rstrip('\n').split('\t')
-            if (int(h), int(t)) in blocked:
+            if blocked.contains(f"{h},{t}"):
                 n_removed += 1
             else:
                 fout.write(line)
                 n_kept_train += 1
     os.replace(train_out, os.path.join(dst_dir, "train.tsv"))
+    os.remove(blocked_sorted_path)
     print(f"[stage5] train: kept {n_kept_train}, removed {n_removed} for node-pair leakage, "
           f"{time.time()-t0:.1f}s", file=sys.stderr)
 
@@ -492,7 +674,7 @@ def main():
         elif s == '4':
             stage4_cleanup(args.dataset, "random", args.seed)
         elif s == '5':
-            stage5_random_clean(args.dataset, args.seed)
+            stage5_random_clean(args.dataset, args.seed, args.workers)
     print(f"[data_prep_data03] Done ({args.dataset}).", file=sys.stderr)
 
 

@@ -20,6 +20,7 @@ import json
 import os
 import time
 
+import numpy as np
 import torch
 import torch.nn.functional as F
 
@@ -48,14 +49,64 @@ def load_id_triples(dataset, split, name):
     return torch.tensor(rows, dtype=torch.long)
 
 
-def build_filters(*triple_tensors):
-    """All-known-true filters, built from every split given (train+valid+test)."""
-    tail_filter = {}
-    head_filter = {}
-    for triples in triple_tensors:
-        for h, r, t in triples.tolist():
-            tail_filter.setdefault((h, r), set()).add(t)
-            head_filter.setdefault((r, t), set()).add(h)
+class _GroupedFilter:
+    """Memory- and build-time-efficient replacement for dict[(a, b) -> set[c]],
+    backed by a single pair of sorted numpy int64 arrays (encoded (a, b) keys
+    + grouped c values) instead of a Python dict of sets.
+
+    At production scale (hundreds of millions to billions of triples) the old
+    dict-of-set build_filters() cost hundreds of GB of host RAM -- almost
+    entirely Python object/hash-table overhead (each dict entry's tuple key,
+    set object, and boxed ints run ~10-50x the raw 2x-int64-per-row data this
+    class stores instead) -- and took tens of minutes to hours to build via a
+    pure-Python per-triple for-loop. This class fixes both: construction is a
+    single vectorized numpy sort, and storage is just two int64 arrays.
+
+    `.get((a, b), default=None)` returns a small read-only numpy int64 slice
+    (supporting `in` and iteration, like the set it replaces) or `default` if
+    the key has no entries -- a drop-in replacement for the callers below,
+    EXCEPT that a non-empty result is never falsy-checkable the way an empty
+    set/tuple is (`if not others:` raises on a multi-element numpy array --
+    callers must check `is None` instead; see evaluate_sampled())."""
+    __slots__ = ('_keys', '_values', '_radix')
+
+    def __init__(self, a, b, c, radix):
+        self._radix = np.int64(radix)
+        combined = a.astype(np.int64) * self._radix + b.astype(np.int64)
+        order = np.argsort(combined, kind='stable')
+        self._keys = combined[order]
+        self._values = c[order]
+
+    def get(self, key, default=None):
+        a, b = key
+        k = np.int64(a) * self._radix + np.int64(b)
+        lo = np.searchsorted(self._keys, k, side='left')
+        hi = np.searchsorted(self._keys, k, side='right')
+        if lo == hi:
+            return default
+        return self._values[lo:hi]
+
+
+def build_filters(*triple_tensors, num_entities=None, num_relations=None):
+    """All-known-true filters, built from every split given (train+valid+test).
+    Returns (tail_filter, head_filter), each a _GroupedFilter -- see its
+    docstring for why (memory AND build-time, at production scale) this
+    replaced the original dict[(a,b) -> set[c]].
+
+    num_entities/num_relations: pass the dataset's true vocab sizes (from
+    load_vocab_size) so the (a,b) key encoding can't collide; if omitted
+    they're inferred from the max id actually present in triple_tensors."""
+    triples = triple_tensors[0] if len(triple_tensors) == 1 else torch.cat(triple_tensors, dim=0)
+    arr = triples.numpy()
+    h, r, t = arr[:, 0], arr[:, 1], arr[:, 2]
+
+    if num_relations is None:
+        num_relations = int(r.max()) + 1 if r.size else 1
+    if num_entities is None:
+        num_entities = max(int(h.max()) if h.size else 0, int(t.max()) if t.size else 0) + 1
+
+    tail_filter = _GroupedFilter(h, r, t, radix=num_relations)
+    head_filter = _GroupedFilter(r, t, h, radix=num_entities)
     return tail_filter, head_filter
 
 
@@ -158,7 +209,8 @@ def run(dataset, split, model_name, dim=100, epochs=100, batch_size=512, lr=1e-2
     train = load_id_triples(dataset, split, "train")
     valid = load_id_triples(dataset, split, "valid")
     test = load_id_triples(dataset, split, "test")
-    tail_filter, head_filter = build_filters(train, valid, test)
+    tail_filter, head_filter = build_filters(train, valid, test,
+                                              num_entities=num_entities, num_relations=num_relations)
 
     if val_subsample_size is not None and valid.shape[0] > val_subsample_size:
         g = torch.Generator().manual_seed(seed)

@@ -58,10 +58,13 @@ import duckdb
 STAGE_IN = "data02"
 STAGE_OUT = "data03"
 DEFAULT_SEP2 = "###"
-DEFAULT_MEMORY_LIMIT = "64GB"  # conservative cap so DuckDB proactively pages to disk well before
-                               # threatening total system RAM, even alongside other processes
-                               # (e.g. the GPU benchmark grid) sharing the same box -- see the
-                               # module docstring; override with --memory-limit if needed.
+DEFAULT_MEMORY_LIMIT = "429GB"  # ~80% of this box's 536GB total RAM -- raised from the original
+                               # 64GB default after that conservative cap turned out to be the
+                               # actual cause of per-batch join-step OOMs on large datasets (pdb
+                               # batch 2/20, pubchem batch 37/44: '_duckdb.OutOfMemoryException...
+                               # 59.6 GiB/59.6 GiB used', i.e. hitting the 64GB ceiling itself, not
+                               # real memory exhaustion) despite ~430-480GB of RAM sitting unused at
+                               # the time; override with --memory-limit if needed.
 
 GRAPH_COLUMNS = "{'t1':'VARCHAR','t2':'VARCHAR','t3':'VARCHAR','v1':'VARCHAR','v2':'VARCHAR','v3':'VARCHAR'}"
 DOC_COLUMNS = "{'key':'VARCHAR','doc':'VARCHAR'}"
@@ -245,13 +248,17 @@ def main():
               f"edges, so there is nothing to tag; producing zero output files.", file=sys.stderr)
         return
 
+    def _connect():
+        con = duckdb.connect(database=db_path)
+        con.execute(f"PRAGMA temp_directory='{sql_quote_literal(tmp_dir)}'")
+        if args.memory_limit:
+            con.execute(f"PRAGMA memory_limit='{sql_quote_literal(args.memory_limit)}'")
+        return con
+
     db_path = os.path.join(tmp_dir, "work.duckdb")
     if os.path.exists(db_path):
         os.remove(db_path)  # stale file from a previous crashed/killed run -- start clean
-    con = duckdb.connect(database=db_path)
-    con.execute(f"PRAGMA temp_directory='{sql_quote_literal(tmp_dir)}'")
-    if args.memory_limit:
-        con.execute(f"PRAGMA memory_limit='{sql_quote_literal(args.memory_limit)}'")
+    con = _connect()
 
     # See the module docstring for why this is a Python-side streaming merge rather than a DuckDB
     # `GROUP BY key` / `string_agg` query: the latter OOM'd repeatedly on high-cardinality datasets
@@ -314,6 +321,19 @@ def main():
                 JOIN doc AS d2 ON g.v3 = d2.key
             ) TO '{q_out_path}' (DELIMITER '\t', HEADER false, QUOTE '', ESCAPE '')
         """)
+        # Reopen the connection after every batch (cheap: work.duckdb's `doc` table is already
+        # persisted on disk, so this just re-reads existing file structures, not rebuilding
+        # anything). Observed on pdb: keeping one connection alive across the whole batch loop
+        # OOM'd at the SAME batch (3/79, then 3/79 again, then 6/634 with --batch-bytes shrunk to
+        # 2GiB) across 4 separate reruns at different --memory-limit values (119.2GB, 178.8GB,
+        # 178.8GB) -- failing after a small, roughly-constant number of batches regardless of the
+        # ceiling or how large each individual batch's input was, which points at DuckDB's buffer
+        # manager not fully releasing a prior COPY query's working set before the next one starts
+        # on the same connection, rather than any single query genuinely needing the whole
+        # memory_limit. A fresh connection per batch gives each batch's join a clean buffer-manager
+        # state instead of accumulating across the life of the whole loop.
+        con.close()
+        con = _connect()
 
     con.close()
     shutil.rmtree(tmp_dir, ignore_errors=True)  # drop the (potentially huge) disk-backed DB + temp spill files
