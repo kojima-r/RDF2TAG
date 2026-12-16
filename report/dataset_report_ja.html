@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>RDF Portal データセット 処理結果レポート</title>
+<link rel="alternate" hreflang="ja" href="dataset_report_ja.html">
+<link rel="alternate" hreflang="en" href="dataset_report_en.html">
 <style>
   :root {
     color-scheme: light;
@@ -24,6 +26,9 @@
   * { box-sizing: border-box; }
   body { margin: 0; padding: 24px 16px 64px; background: var(--bg); color: var(--text);
     font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .lang-switch { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 8px; font-size: 12.5px; }
+  .lang-switch > * { padding: 3px 12px; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; }
+  .lang-switch [aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .wrap { max-width: 1180px; margin: 0 auto; }
   h1 { font-size: 24px; margin: 0 0 4px; }
   h2 { font-size: 18px; margin: 40px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
@@ -72,6 +77,7 @@
 </head>
 <body>
 <div class="wrap">
+<nav class='lang-switch' aria-label='Language'><span aria-current='page'>日本語</span><a href='dataset_report_en.html' lang='en' hreflang='en' onclick='this.hash=location.hash'>English</a></nav>
   <h1>RDF Portal データセット 処理結果レポート</h1>
   <div class="subtitle">
     各データセットは <code>00download</code>(RDFダウンロード) → <code>01to_tsv</code>(TSV抽出) →
@@ -79,15 +85,14 @@
     <code>04to_tag3</code>(最終タグ付きトリプル生成) というパイプラインを経て、
     KGE(知識グラフ埋め込み)ベンチマーク用の (node1_doc, relation, node2_doc) 形式トリプルになります。
     本レポートはデータサイエンティスト向けに、各データセットの中間処理結果と最終出力を一覧化したものです。
-    KGEベンチマークの精度指標(MRR/Hits@k)は <a href="../benchmark_full/report.html">benchmark_full/report.html</a>
+    KGEベンチマークの精度指標(MRR/Hits@k)は <a href="../benchmark_full/report_ja.html">KGE ベンチマークレポート</a>
     を参照してください。<br>
-    生成日時: 2026-12-04 09:51:21
+    生成日時: 2026-12-16 10:32:10
   </div>
 
   <h2>データセット一覧</h2>
   <table class="index-table">
-    <thead><tr><th>dataset</th><th>パイプライン進捗</th><th>最終トリプル数</th><th>最終サイズ</th>
-      <th>relation種別数</th><th>KGE進捗</th></tr></thead>
+    <thead><tr><th>dataset</th><th>パイプライン進捗</th><th>最終トリプル数</th><th>最終サイズ</th><th>relation種別数</th><th>KGE進捗</th></tr></thead>
     <tbody><tr><td><a href='#ds-bacdive'>bacdive</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,136,434</td><td>4.7GB</td><td>4</td><td>16 / 16</td></tr><tr><td><a href='#ds-biomodels'>biomodels</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>6,570,182</td><td>58.4GB</td><td>32</td><td>16 / 16</td></tr><tr><td><a href='#ds-biosampleplus'>biosampleplus</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>55,387,822</td><td>34.0GB</td><td>2</td><td>16 / 16</td></tr><tr><td><a href='#ds-bmrb'>bmrb</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>72,760,304</td><td>119.9GB</td><td>7</td><td>16 / 16</td></tr><tr><td><a href='#ds-brenda'>brenda</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>1,315,581</td><td>2.6GB</td><td>6</td><td>16 / 16</td></tr><tr><td><a href='#ds-chebi'>chebi</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>509,310</td><td>1.0GB</td><td>5</td><td>16 / 16</td></tr><tr><td><a href='#ds-chembl'>chembl</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>261,167,578</td><td>330.7GB</td><td>51</td><td>16 / 16</td></tr><tr><td><a href='#ds-clinvar'>clinvar</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,595,245</td><td>7.4GB</td><td>1</td><td>16 / 16</td></tr><tr><td><a href='#ds-dbcatalog'>dbcatalog</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>2,184</td><td>1.4MB</td><td>1</td><td>16 / 16</td></tr><tr><td><a href='#ds-dbnsfp'>dbnsfp</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>21,675,235</td><td>10.9GB</td><td>7</td><td>16 / 16</td></tr><tr><td><a href='#ds-dbscsnv'>dbscsnv</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>599,484</td><td>402.1MB</td><td>3</td><td>16 / 16</td></tr><tr><td><a href='#ds-ddbj'>ddbj</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>4,632,608,650</td><td>4.9TB</td><td>11</td><td>0 / 16</td></tr><tr><td><a href='#ds-ensembl_grch37'>ensembl_grch37</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>7,348,164</td><td>3.6GB</td><td>7</td><td>16 / 16</td></tr><tr><td><a href='#ds-expressionatlas'>expressionatlas</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>340,717,311</td><td>205.2GB</td><td>19</td><td>16 / 16</td></tr><tr><td><a href='#ds-famsbase'>famsbase</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>5</td><td>2.8KB</td><td>3</td><td>16 / 16</td></tr><tr><td><a href='#ds-ggdonto'>ggdonto</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>4,873</td><td>5.7MB</td><td>141</td><td>16 / 16</td></tr><tr><td><a href='#ds-glycoepitope'>glycoepitope</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,576</td><td>2.1MB</td><td>9</td><td>16 / 16</td></tr><tr><td><a href='#ds-glycosmos'>glycosmos</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>14,658,156</td><td>13.2GB</td><td>123</td><td>16 / 16</td></tr><tr><td><a href='#ds-glytoucan'>glytoucan</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>673,033</td><td>300.6MB</td><td>12</td><td>16 / 16</td></tr><tr><td><a href='#ds-gtdb'>gtdb</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>516,024</td><td>3.1GB</td><td>1</td><td>16 / 16</td></tr><tr><td><a href='#ds-gwas-catalog'>gwas-catalog</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,876,940</td><td>2.7GB</td><td>6</td><td>16 / 16</td></tr><tr><td><a href='#ds-hgnc'>hgnc</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>337,215</td><td>213.2MB</td><td>2</td><td>16 / 16</td></tr><tr><td><a href='#ds-homologene'>homologene</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>319,470</td><td>119.5MB</td><td>2</td><td>16 / 16</td></tr><tr><td><a href='#ds-icgc'>icgc</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>93,499,632</td><td>106.2GB</td><td>4</td><td>16 / 16</td></tr><tr><td><a href='#ds-jpostdb'>jpostdb</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>66,997,422</td><td>26.2GB</td><td>13</td><td>16 / 16</td></tr><tr><td><a href='#ds-kero'>kero</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>1,586,218,386</td><td>1.1TB</td><td>17</td><td>0 / 16</td></tr><tr><td><a href='#ds-knapsack'>knapsack</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>484,109</td><td>317.1MB</td><td>3</td><td>16 / 16</td></tr><tr><td><a href='#ds-ligandbox'>ligandbox</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3</td><td>1.9KB</td><td>1</td><td>16 / 16</td></tr><tr><td><a href='#ds-mbgd'>mbgd</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>365,137,606</td><td>262.7GB</td><td>16</td><td>0 / 16</td></tr><tr><td><a href='#ds-medgen'>medgen</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>1</td><td>615.0B</td><td>1</td><td>16 / 16</td></tr><tr><td><a href='#ds-mediadive'>mediadive</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>429,625</td><td>436.5MB</td><td>16</td><td>16 / 16</td></tr><tr><td><a href='#ds-microbedbjp'>microbedbjp</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>10,157,878</td><td>5.7GB</td><td>15</td><td>16 / 16</td></tr><tr><td><a href='#ds-nando'>nando</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,622</td><td>6.6MB</td><td>2</td><td>16 / 16</td></tr><tr><td><a href='#ds-ncbigene'>ncbigene</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>26,822,006</td><td>48.2GB</td><td>1</td><td>16 / 16</td></tr><tr><td><a href='#ds-nikkaji'>nikkaji</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>49,073,906</td><td>64.3GB</td><td>4</td><td>16 / 16</td></tr><tr><td><a href='#ds-oma'>oma</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>113,471,445</td><td>87.3GB</td><td>20</td><td>16 / 16</td></tr><tr><td><a href='#ds-opentggates'>opentggates</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>188,413</td><td>84.7MB</td><td>16</td><td>16 / 16</td></tr><tr><td><a href='#ds-paconto'>paconto</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>5,140</td><td>3.6MB</td><td>5</td><td>16 / 16</td></tr><tr><td><a href='#ds-pbo'>pbo</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>2,267</td><td>1.7MB</td><td>3</td><td>16 / 16</td></tr><tr><td><a href='#ds-pdb'>pdb</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>1,700,496,339</td><td>2.3TB</td><td>80</td><td>0 / 16</td></tr><tr><td><a href='#ds-pgdbj'>pgdbj</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,369,609</td><td>2.2GB</td><td>3</td><td>16 / 16</td></tr><tr><td><a href='#ds-polyinfo'>polyinfo</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>1,461</td><td>908.3KB</td><td>4</td><td>16 / 16</td></tr><tr><td><a href='#ds-proteinatlas'>proteinatlas</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,044,747</td><td>2.2GB</td><td>2</td><td>16 / 16</td></tr><tr><td><a href='#ds-pubcasefinder'>pubcasefinder</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>52,509</td><td>20.4MB</td><td>3</td><td>16 / 16</td></tr><tr><td><a href='#ds-pubchem'>pubchem</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>5,008,482,850</td><td>10.1TB</td><td>21</td><td>0 / 16</td></tr><tr><td><a href='#ds-quanto'>quanto</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>18</td><td>12.4KB</td><td>2</td><td>16 / 16</td></tr><tr><td><a href='#ds-reactome'>reactome</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>5,176,193</td><td>5.8GB</td><td>21</td><td>16 / 16</td></tr><tr><td><a href='#ds-refex'>refex</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>15,433,164</td><td>5.6GB</td><td>3</td><td>16 / 16</td></tr><tr><td><a href='#ds-rhea'>rhea</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>378,136</td><td>342.2MB</td><td>9</td><td>16 / 16</td></tr><tr><td><a href='#ds-ssbd'>ssbd</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>424</td><td>373.2KB</td><td>2</td><td>16 / 16</td></tr><tr><td><a href='#ds-togoid'>togoid</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>153,731,587</td><td>79.1GB</td><td>21</td><td>16 / 16</td></tr><tr><td><a href='#ds-uniprot'>uniprot</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>17,795,603,394</td><td>11.4TB</td><td>50</td><td>0 / 16</td></tr><tr><td><a href='#ds-wikidata'>wikidata</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>3,488,818,923</td><td>25.1TB</td><td>18,000</td><td>0 / 16</td></tr><tr><td><a href='#ds-wurcs'>wurcs</a></td><td>完了（パイプライン・サマリーとも完了）</td><td>1,151,580</td><td>661.4MB</td><td>10</td><td>16 / 16</td></tr></tbody>
   </table>
   <p class="muted">EMPTY (公開データなし/有効エッジなし) のデータセット 19件:
@@ -103,7 +108,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-bacdive">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-bacdive">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -118,7 +123,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 4 (total rows: 3,136,434)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1,395,710</td><td>44.5%</td><td class='uri'>https://purl.dsmz.de/schema/describesStrain</td></tr><tr><td>2</td><td>1,347,746</td><td>43.0%</td><td class='uri'>https://purl.dsmz.de/schema/hasReference</td></tr><tr><td>3</td><td>389,189</td><td>12.4%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>4</td><td>3,789</td><td>0.1%</td><td class='uri'>https://purl.dsmz.de/schema/refersTo</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/bacdive/summary04_hist.png' alt='bacdive edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/bacdive/summary04_hist.png' alt='bacdive document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-biomodels">
@@ -126,7 +131,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-biomodels">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-biomodels">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -141,7 +146,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 32 (total rows: 6,570,182)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,531,734</td><td>38.5%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#species</td></tr><tr><td>2</td><td>1,135,964</td><td>17.3%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#reactant</td></tr><tr><td>3</td><td>1,100,932</td><td>16.8%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#product</td></tr><tr><td>4</td><td>695,753</td><td>10.6%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#reaction</td></tr><tr><td>5</td><td>620,975</td><td>9.5%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#inCompartment</td></tr><tr><td>6</td><td>260,968</td><td>4.0%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#kineticLaw</td></tr><tr><td>7</td><td>89,344</td><td>1.4%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#modifier</td></tr><tr><td>8</td><td>58,663</td><td>0.9%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#parameter</td></tr><tr><td>9</td><td>40,185</td><td>0.6%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#units</td></tr><tr><td>10</td><td>7,265</td><td>0.1%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#unit</td></tr><tr><td>11</td><td>5,642</td><td>0.1%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#localParameters</td></tr><tr><td>12</td><td>4,481</td><td>0.1%</td><td class='uri'>http://identifiers.org/biomodels.vocabulary#unitsDef</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/biomodels/summary04_hist.png' alt='biomodels edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/biomodels/summary04_hist.png' alt='biomodels document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-biosampleplus">
@@ -149,7 +154,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-biosampleplus">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-biosampleplus">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -164,7 +169,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 2 (total rows: 55,387,822)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>33,257,891</td><td>60.0%</td><td class='uri'>http://schema.org/additionalProperty</td></tr><tr><td>2</td><td>22,129,931</td><td>40.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/biosampleplus/summary04_hist.png' alt='biosampleplus edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/biosampleplus/summary04_hist.png' alt='biosampleplus document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-bmrb">
@@ -172,7 +177,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-bmrb">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-bmrb">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -187,7 +192,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 7 (total rows: 72,760,304)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>35,822,490</td><td>49.2%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>35,803,853</td><td>49.2%</td><td class='uri'>http://bmrbpub.pdbj.org/schema/mmcif_nmr-star.owl#of_datablock</td></tr><tr><td>3</td><td>1,105,069</td><td>1.5%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>4</td><td>18,638</td><td>0.0%</td><td class='uri'>http://purl.org/dc/terms/references</td></tr><tr><td>5</td><td>8,119</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subPropertyOf</td></tr><tr><td>6</td><td>1,220</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr><tr><td>7</td><td>915</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/bmrb/summary04_hist.png' alt='bmrb edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/bmrb/summary04_hist.png' alt='bmrb document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-brenda">
@@ -195,7 +200,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-brenda">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-brenda">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -210,7 +215,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 6 (total rows: 1,315,581)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>502,015</td><td>38.2%</td><td class='uri'>https://purl.dsmz.de/schema/hasReference</td></tr><tr><td>2</td><td>429,376</td><td>32.6%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>3</td><td>171,721</td><td>13.1%</td><td class='uri'>https://purl.dsmz.de/schema/hasStructure</td></tr><tr><td>4</td><td>164,167</td><td>12.5%</td><td class='uri'>https://purl.dsmz.de/schema/catalyzedByClass</td></tr><tr><td>5</td><td>45,585</td><td>3.5%</td><td class='uri'>https://purl.dsmz.de/schema/partOf</td></tr><tr><td>6</td><td>2,717</td><td>0.2%</td><td class='uri'>https://purl.dsmz.de/schema/hasReaction</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/brenda/summary04_hist.png' alt='brenda edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/brenda/summary04_hist.png' alt='brenda document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-chebi">
@@ -218,7 +223,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-chebi">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-chebi">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -233,7 +238,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 5 (total rows: 509,310)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>285,351</td><td>56.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>2</td><td>205,137</td><td>40.3%</td><td class='uri'>http://www.geneontology.org/formats/oboInOwl#inSubset</td></tr><tr><td>3</td><td>18,815</td><td>3.7%</td><td class='uri'>http://purl.obolibrary.org/obo/IAO_0100001</td></tr><tr><td>4</td><td>6</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subPropertyOf</td></tr><tr><td>5</td><td>1</td><td>0.0%</td><td class='uri'>http://www.w3.org/2002/07/owl#inverseOf</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/chebi/summary04_hist.png' alt='chebi edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/chebi/summary04_hist.png' alt='chebi document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-chembl">
@@ -241,7 +246,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-chembl">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-chembl">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -256,7 +261,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 51 (total rows: 261,167,578)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>72,801,936</td><td>27.9%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#hasActivity</td></tr><tr><td>2</td><td>44,983,277</td><td>17.2%</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr><tr><td>3</td><td>36,340,416</td><td>13.9%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>4</td><td>29,947,758</td><td>11.5%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#hasDocument</td></tr><tr><td>5</td><td>29,939,559</td><td>11.5%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#hasAssay</td></tr><tr><td>6</td><td>28,037,641</td><td>10.7%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#hasMolecule</td></tr><tr><td>7</td><td>6,704,315</td><td>2.6%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#moleculeXref</td></tr><tr><td>8</td><td>3,350,484</td><td>1.3%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#taxonomy</td></tr><tr><td>9</td><td>2,878,135</td><td>1.1%</td><td class='uri'>http://xmlns.com/foaf/0.1/depiction</td></tr><tr><td>10</td><td>1,918,990</td><td>0.7%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#hasTarget</td></tr><tr><td>11</td><td>1,890,749</td><td>0.7%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#hasSource</td></tr><tr><td>12</td><td>542,997</td><td>0.2%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/chembl#isCellLineForAssay</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/chembl/summary04_hist.png' alt='chembl edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/chembl/summary04_hist.png' alt='chembl document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-clinvar">
@@ -264,7 +269,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-clinvar">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-clinvar">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -279,7 +284,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 1 (total rows: 3,595,245)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>3,595,245</td><td>100.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/clinvar/summary04_hist.png' alt='clinvar edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/clinvar/summary04_hist.png' alt='clinvar document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-dbcatalog">
@@ -287,7 +292,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-dbcatalog">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-dbcatalog">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -302,7 +307,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 1 (total rows: 2,184)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,184</td><td>100.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/dbcatalog/summary04_hist.png' alt='dbcatalog edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/dbcatalog/summary04_hist.png' alt='dbcatalog document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-dbnsfp">
@@ -310,7 +315,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-dbnsfp">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-dbnsfp">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -325,7 +330,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 7 (total rows: 21,675,235)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>16,204,810</td><td>74.8%</td><td class='uri'>http://purl.jp/bio/10/med2rdf/dbnsfp/damage_prediction</td></tr><tr><td>2</td><td>3,443,140</td><td>15.9%</td><td class='uri'>http://purl.jp/bio/10/med2rdf/dbnsfp/allele_conservation</td></tr><tr><td>3</td><td>833,298</td><td>3.8%</td><td class='uri'>http://biohackathon.org/resource/faldo#location</td></tr><tr><td>4</td><td>356,587</td><td>1.6%</td><td class='uri'>http://med2rdf.org/ontology/med2rdf#protein</td></tr><tr><td>5</td><td>356,587</td><td>1.6%</td><td class='uri'>http://med2rdf.org/ontology/med2rdf#transcript</td></tr><tr><td>6</td><td>356,587</td><td>1.6%</td><td class='uri'>http://med2rdf.org/ontology/med2rdf#gene</td></tr><tr><td>7</td><td>124,226</td><td>0.6%</td><td class='uri'>http://med2rdf.org/ontology/med2rdf#variation</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/dbnsfp/summary04_hist.png' alt='dbnsfp edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/dbnsfp/summary04_hist.png' alt='dbnsfp document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-dbscsnv">
@@ -333,7 +338,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-dbscsnv">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-dbscsnv">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -348,7 +353,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 3 (total rows: 599,484)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>298,668</td><td>49.8%</td><td class='uri'>http://purl.jp/bio/10/med2rdf/dbscsnv/damage_prediction</td></tr><tr><td>2</td><td>150,408</td><td>25.1%</td><td class='uri'>http://purl.jp/bio/10/med2rdf/dbscsnv/hasRefSeq</td></tr><tr><td>3</td><td>150,408</td><td>25.1%</td><td class='uri'>http://purl.jp/bio/10/med2rdf/dbscsnv/hasEnsembl</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/dbscsnv/summary04_hist.png' alt='dbscsnv edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/dbscsnv/summary04_hist.png' alt='dbscsnv document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-ddbj">
@@ -356,7 +361,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 0 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-ddbj">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-ddbj">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -371,7 +376,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 11 (total rows: 4,632,608,650)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1,063,952,698</td><td>23.0%</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr><tr><td>2</td><td>729,792,634</td><td>15.8%</td><td class='uri'>http://purl.obolibrary.org/obo/BFO_0000050</td></tr><tr><td>3</td><td>729,792,576</td><td>15.8%</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0002162</td></tr><tr><td>4</td><td>695,798,510</td><td>15.0%</td><td class='uri'>http://semanticscience.org/resource/SIO_000974</td></tr><tr><td>5</td><td>420,413,273</td><td>9.1%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>6</td><td>241,488,428</td><td>5.2%</td><td class='uri'>http://semanticscience.org/resource/SIO_010081</td></tr><tr><td>7</td><td>238,102,546</td><td>5.1%</td><td class='uri'>http://ddbj.nig.ac.jp/ontologies/nucleotide/reference</td></tr><tr><td>8</td><td>185,022,308</td><td>4.0%</td><td class='uri'>http://ddbj.nig.ac.jp/ontologies/nucleotide/keyword</td></tr><tr><td>9</td><td>152,934,723</td><td>3.3%</td><td class='uri'>http://ddbj.nig.ac.jp/ontologies/nucleotide/sequence</td></tr><tr><td>10</td><td>122,342,953</td><td>2.6%</td><td class='uri'>http://ddbj.nig.ac.jp/ontologies/nucleotide/dblink</td></tr><tr><td>11</td><td>52,968,001</td><td>1.1%</td><td class='uri'>http://purl.org/dc/terms/references</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/ddbj/summary04_hist.png' alt='ddbj edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/ddbj/summary04_hist.png' alt='ddbj document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-ensembl_grch37">
@@ -379,7 +384,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-ensembl_grch37">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-ensembl_grch37">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -394,7 +399,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 7 (total rows: 7,348,164)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1,306,659</td><td>17.8%</td><td class='uri'>http://semanticscience.org/resource/SIO_000628</td></tr><tr><td>2</td><td>1,306,659</td><td>17.8%</td><td class='uri'>http://purl.obolibrary.org/obo/BFO_0000051</td></tr><tr><td>3</td><td>1,306,659</td><td>17.8%</td><td class='uri'>http://purl.obolibrary.org/obo/so#has_part</td></tr><tr><td>4</td><td>1,306,659</td><td>17.8%</td><td class='uri'>http://semanticscience.org/resource/SIO_000974</td></tr><tr><td>5</td><td>953,179</td><td>13.0%</td><td class='uri'>http://purl.obolibrary.org/obo/BFO_0000050</td></tr><tr><td>6</td><td>953,179</td><td>13.0%</td><td class='uri'>http://purl.obolibrary.org/obo/so#part_of</td></tr><tr><td>7</td><td>215,170</td><td>2.9%</td><td class='uri'>http://purl.obolibrary.org/obo/so#transcribed_from</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/ensembl_grch37/summary04_hist.png' alt='ensembl_grch37 edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/ensembl_grch37/summary04_hist.png' alt='ensembl_grch37 document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-expressionatlas">
@@ -402,7 +407,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-expressionatlas">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-expressionatlas">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -417,7 +422,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 19 (total rows: 340,717,311)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>208,730,249</td><td>61.3%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/refersTo</td></tr><tr><td>2</td><td>115,064,517</td><td>33.8%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>3</td><td>6,689,824</td><td>2.0%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/isOutputOf</td></tr><tr><td>4</td><td>6,689,824</td><td>2.0%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/hasOutput</td></tr><tr><td>5</td><td>2,657,483</td><td>0.8%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/partOf</td></tr><tr><td>6</td><td>487,154</td><td>0.1%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/hasInputSampleCharacteristic</td></tr><tr><td>7</td><td>168,317</td><td>0.0%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/hasFactorValue</td></tr><tr><td>8</td><td>100,635</td><td>0.0%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/hasPart</td></tr><tr><td>9</td><td>55,081</td><td>0.0%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/hasParticipant</td></tr><tr><td>10</td><td>35,616</td><td>0.0%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/hasReferenceAssay</td></tr><tr><td>11</td><td>35,448</td><td>0.0%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/expressionatlas/hasTestAssay</td></tr><tr><td>12</td><td>3,114</td><td>0.0%</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0002162</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/expressionatlas/summary04_hist.png' alt='expressionatlas edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/expressionatlas/summary04_hist.png' alt='expressionatlas document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-famsbase">
@@ -425,7 +430,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-famsbase">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-famsbase">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -440,7 +445,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 3 (total rows: 5)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>60.0%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>1</td><td>20.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr><tr><td>3</td><td>1</td><td>20.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/famsbase/summary04_hist.png' alt='famsbase edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/famsbase/summary04_hist.png' alt='famsbase document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-ggdonto">
@@ -448,7 +453,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-ggdonto">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-ggdonto">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -463,7 +468,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 141 (total rows: 4,873)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1,050</td><td>21.5%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>872</td><td>17.9%</td><td class='uri'>http://www.w3.org/2002/07/owl#inverseOf</td></tr><tr><td>3</td><td>872</td><td>17.9%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/ggdonto-schema#ontologyType</td></tr><tr><td>4</td><td>858</td><td>17.6%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/ggdonto-schema#parentOntology</td></tr><tr><td>5</td><td>263</td><td>5.4%</td><td class='uri'>http://www.w3.org/2004/02/skos/core#inScheme</td></tr><tr><td>6</td><td>153</td><td>3.1%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/ggdonto-schema#conceptType</td></tr><tr><td>7</td><td>135</td><td>2.8%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/gmncbi-schema#manifestationOf</td></tr><tr><td>8</td><td>133</td><td>2.7%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/gmncbi-schema#hasManifestation</td></tr><tr><td>9</td><td>71</td><td>1.5%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/ggdonto-schema#diseaseType</td></tr><tr><td>10</td><td>39</td><td>0.8%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/ggdonto-schema#brMultiTypesDis</td></tr><tr><td>11</td><td>38</td><td>0.8%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/ggdonto-schema#brPathwayLSD</td></tr><tr><td>12</td><td>38</td><td>0.8%</td><td class='uri'>http://jcggdb.jp/rdf/diseases/ggdonto-schema#narMultiTypesDis</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/ggdonto/summary04_hist.png' alt='ggdonto edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/ggdonto/summary04_hist.png' alt='ggdonto document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-glycoepitope">
@@ -471,7 +476,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-glycoepitope">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-glycoepitope">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -486,7 +491,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 9 (total rows: 3,576)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>907</td><td>25.4%</td><td class='uri'>http://www.glycoepitope.jp/epitopes/glycoepitope.owl#has_affinity_to</td></tr><tr><td>2</td><td>841</td><td>23.5%</td><td class='uri'>http://www.glycoepitope.jp/epitopes/glycoepitope.owl#has_antibody</td></tr><tr><td>3</td><td>494</td><td>13.8%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_glycan_epitope</td></tr><tr><td>4</td><td>494</td><td>13.8%</td><td class='uri'>http://purl.org/dc/terms/isPartOf</td></tr><tr><td>5</td><td>292</td><td>8.2%</td><td class='uri'>http://www.glycoepitope.jp/epitopes/glycoepitope.owl#tissue</td></tr><tr><td>6</td><td>227</td><td>6.3%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_glycosequence</td></tr><tr><td>7</td><td>111</td><td>3.1%</td><td class='uri'>http://www.glycoepitope.jp/epitopes/glycoepitope.owl#has_EC_number</td></tr><tr><td>8</td><td>108</td><td>3.0%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_resource_entry</td></tr><tr><td>9</td><td>102</td><td>2.9%</td><td class='uri'>http://www.glycoepitope.jp/epitopes/glycoepitope.owl#found_in</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/glycoepitope/summary04_hist.png' alt='glycoepitope edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/glycoepitope/summary04_hist.png' alt='glycoepitope document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-glycosmos">
@@ -494,7 +499,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-glycosmos">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-glycosmos">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -509,7 +514,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 123 (total rows: 14,658,156)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,081,516</td><td>14.2%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_GLIPS</td></tr><tr><td>2</td><td>1,815,301</td><td>12.4%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#xref</td></tr><tr><td>3</td><td>1,044,365</td><td>7.1%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_LIN</td></tr><tr><td>4</td><td>958,479</td><td>6.5%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_glycosequence</td></tr><tr><td>5</td><td>736,854</td><td>5.0%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_basetype</td></tr><tr><td>6</td><td>621,622</td><td>4.2%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_monosaccharide</td></tr><tr><td>7</td><td>578,257</td><td>3.9%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#dataSource</td></tr><tr><td>8</td><td>453,237</td><td>3.1%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>9</td><td>406,219</td><td>2.8%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#cellularLocation</td></tr><tr><td>10</td><td>403,895</td><td>2.8%</td><td class='uri'>http://purl.uniprot.org/core/classifiedWith</td></tr><tr><td>11</td><td>399,772</td><td>2.7%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>12</td><td>287,273</td><td>2.0%</td><td class='uri'>http://purl.uniprot.org/core/encodedBy</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/glycosmos/summary04_hist.png' alt='glycosmos edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/glycosmos/summary04_hist.png' alt='glycosmos document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-glytoucan">
@@ -517,7 +522,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-glytoucan">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-glytoucan">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -532,7 +537,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 12 (total rows: 673,033)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>242,256</td><td>36.0%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_image</td></tr><tr><td>2</td><td>166,481</td><td>24.7%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_component</td></tr><tr><td>3</td><td>70,139</td><td>10.4%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_motif</td></tr><tr><td>4</td><td>40,376</td><td>6.0%</td><td class='uri'>http://www.glytoucan.org/glyco/owl/glytoucan#contributor</td></tr><tr><td>5</td><td>40,376</td><td>6.0%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#in_glycan_database</td></tr><tr><td>6</td><td>40,376</td><td>6.0%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_resource_entry</td></tr><tr><td>7</td><td>40,376</td><td>6.0%</td><td class='uri'>http://purl.jp/bio/12/glyco/glycan#has_glycosequence</td></tr><tr><td>8</td><td>25,767</td><td>3.8%</td><td class='uri'>http://www.glytoucan.org/glyco/owl/glytoucan#has_derivatized_mass</td></tr><tr><td>9</td><td>3,447</td><td>0.5%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>10</td><td>3,433</td><td>0.5%</td><td class='uri'>http://www.glytoucan.org/glyco/owl/glytoucan#has_derivatization_type</td></tr><tr><td>11</td><td>3</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr><tr><td>12</td><td>3</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/glytoucan/summary04_hist.png' alt='glytoucan edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/glytoucan/summary04_hist.png' alt='glytoucan document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-gtdb">
@@ -540,7 +545,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-gtdb">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-gtdb">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -555,7 +560,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 1 (total rows: 516,024)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>516,024</td><td>100.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/gtdb/summary04_hist.png' alt='gtdb edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/gtdb/summary04_hist.png' alt='gtdb document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-gwas-catalog">
@@ -563,7 +568,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-gwas-catalog">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-gwas-catalog">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -578,7 +583,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 6 (total rows: 3,876,940)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>797,483</td><td>20.6%</td><td class='uri'>http://purl.org/oban/is_subject_of</td></tr><tr><td>2</td><td>797,483</td><td>20.6%</td><td class='uri'>http://purl.org/oban/has_subject</td></tr><tr><td>3</td><td>783,707</td><td>20.2%</td><td class='uri'>http://www.obofoundry.org/ro/ro.owl#has_part</td></tr><tr><td>4</td><td>783,707</td><td>20.2%</td><td class='uri'>http://www.obofoundry.org/ro/ro.owl#part_of</td></tr><tr><td>5</td><td>357,280</td><td>9.2%</td><td class='uri'>http://www.obofoundry.org/ro/ro.owl#location_of</td></tr><tr><td>6</td><td>357,280</td><td>9.2%</td><td class='uri'>http://www.obofoundry.org/ro/ro.owl#located_in</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/gwas-catalog/summary04_hist.png' alt='gwas-catalog edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/gwas-catalog/summary04_hist.png' alt='gwas-catalog document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-hgnc">
@@ -586,7 +591,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-hgnc">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-hgnc">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -601,7 +606,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 2 (total rows: 337,215)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>301,495</td><td>89.4%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>2</td><td>35,720</td><td>10.6%</td><td class='uri'>http://purl.org/dc/terms/references</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/hgnc/summary04_hist.png' alt='hgnc edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/hgnc/summary04_hist.png' alt='hgnc document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-homologene">
@@ -609,7 +614,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-homologene">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-homologene">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -624,7 +629,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 2 (total rows: 319,470)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>275,237</td><td>86.2%</td><td class='uri'>http://purl.org/net/orth#hasHomologousMember</td></tr><tr><td>2</td><td>44,233</td><td>13.8%</td><td class='uri'>http://purl.org/net/orth#inDataset</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/homologene/summary04_hist.png' alt='homologene edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/homologene/summary04_hist.png' alt='homologene document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-icgc">
@@ -632,7 +637,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-icgc">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-icgc">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -647,7 +652,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 4 (total rows: 93,499,632)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>41,402,467</td><td>44.3%</td><td class='uri'>http://icgc.link/vocab/mutation</td></tr><tr><td>2</td><td>30,725,124</td><td>32.9%</td><td class='uri'>http://icgc.link/vocab/gene_affected</td></tr><tr><td>3</td><td>10,694,698</td><td>11.4%</td><td class='uri'>http://icgc.link/vocab/project</td></tr><tr><td>4</td><td>10,677,343</td><td>11.4%</td><td class='uri'>http://icgc.link/vocab/donor</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/icgc/summary04_hist.png' alt='icgc edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/icgc/summary04_hist.png' alt='icgc document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-jpostdb">
@@ -655,7 +660,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-jpostdb">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-jpostdb">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -670,7 +675,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 13 (total rows: 66,997,422)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>32,044,736</td><td>47.8%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>9,998,778</td><td>14.9%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#hasSpectrum</td></tr><tr><td>3</td><td>9,939,024</td><td>14.8%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#hasPsm</td></tr><tr><td>4</td><td>9,318,630</td><td>13.9%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#inRawData</td></tr><tr><td>5</td><td>3,692,844</td><td>5.5%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#hasPeptide</td></tr><tr><td>6</td><td>1,014,484</td><td>1.5%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#hasProtein</td></tr><tr><td>7</td><td>607,118</td><td>0.9%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#hasIsoform</td></tr><tr><td>8</td><td>380,792</td><td>0.6%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#hasLeadingProtein</td></tr><tr><td>9</td><td>853</td><td>0.0%</td><td class='uri'>http://rdf.jpostdb.org/ontology/jpost.owl#hasDataset</td></tr><tr><td>10</td><td>97</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>11</td><td>32</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr><tr><td>12</td><td>30</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/jpostdb/summary04_hist.png' alt='jpostdb edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/jpostdb/summary04_hist.png' alt='jpostdb document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-kero">
@@ -678,7 +683,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 0 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-kero">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-kero">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -693,7 +698,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 17 (total rows: 1,586,218,386)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>398,071,592</td><td>25.1%</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr><tr><td>2</td><td>382,993,178</td><td>24.1%</td><td class='uri'>http://biohackathon.org/resource/faldo#location</td></tr><tr><td>3</td><td>198,274,001</td><td>12.5%</td><td class='uri'>http://biohackathon.org/resource/faldo#begin</td></tr><tr><td>4</td><td>198,274,000</td><td>12.5%</td><td class='uri'>http://biohackathon.org/resource/faldo#end</td></tr><tr><td>5</td><td>175,637,817</td><td>11.1%</td><td class='uri'>http://rdf.ebi.ac.uk/terms/ensemblvariation#has_allele</td></tr><tr><td>6</td><td>83,926,195</td><td>5.3%</td><td class='uri'>http://kero.hgc.jp/ontology/kero.owl#hasVariationSite</td></tr><tr><td>7</td><td>79,081,234</td><td>5.0%</td><td class='uri'>http://kero.hgc.jp/ontology/kero.owl#hasMethylationSite</td></tr><tr><td>8</td><td>37,115,000</td><td>2.3%</td><td class='uri'>http://kero.hgc.jp/ontology/kero.owl#hasExpressionData</td></tr><tr><td>9</td><td>17,809,864</td><td>1.1%</td><td class='uri'>http://kero.hgc.jp/ontology/kero.owl#hasTranscriptionStartSite</td></tr><tr><td>10</td><td>11,504,659</td><td>0.7%</td><td class='uri'>http://kero.hgc.jp/ontology/kero.owl#hasChromHMM</td></tr><tr><td>11</td><td>1,533,168</td><td>0.1%</td><td class='uri'>http://kero.hgc.jp/ontology/kero.owl#gene</td></tr><tr><td>12</td><td>1,427,500</td><td>0.1%</td><td class='uri'>http://kero.hgc.jp/ontology/hasExpressionData</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/kero/summary04_hist.png' alt='kero edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/kero/summary04_hist.png' alt='kero document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-knapsack">
@@ -701,7 +706,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-knapsack">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-knapsack">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -716,7 +721,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 3 (total rows: 484,109)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>231,676</td><td>47.9%</td><td class='uri'>http://semanticscience.org/resource/CHEMINF_000200</td></tr><tr><td>2</td><td>136,595</td><td>28.2%</td><td class='uri'>http://semanticscience.org/resource/SIO_000255</td></tr><tr><td>3</td><td>115,838</td><td>23.9%</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/knapsack/summary04_hist.png' alt='knapsack edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/knapsack/summary04_hist.png' alt='knapsack document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-ligandbox">
@@ -724,7 +729,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-ligandbox">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-ligandbox">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -739,7 +744,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 1 (total rows: 3)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>3</td><td>100.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subPropertyOf</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/ligandbox/summary04_hist.png' alt='ligandbox edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/ligandbox/summary04_hist.png' alt='ligandbox document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-mbgd">
@@ -747,7 +752,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 0 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-mbgd">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-mbgd">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -762,7 +767,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 16 (total rows: 365,137,606)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>137,222,174</td><td>37.6%</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr><tr><td>2</td><td>72,418,765</td><td>19.8%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>3</td><td>70,517,112</td><td>19.3%</td><td class='uri'>http://purl.jp/bio/11/orth#organism</td></tr><tr><td>4</td><td>67,110,802</td><td>18.4%</td><td class='uri'>http://purl.jp/bio/11/mbgd#nucSeq</td></tr><tr><td>5</td><td>3,779,011</td><td>1.0%</td><td class='uri'>http://purl.jp/bio/11/orth#member</td></tr><tr><td>6</td><td>3,403,784</td><td>0.9%</td><td class='uri'>http://purl.jp/bio/11/orth#gene</td></tr><tr><td>7</td><td>3,403,784</td><td>0.9%</td><td class='uri'>http://biohackathon.org/resource/faldo#end</td></tr><tr><td>8</td><td>3,403,784</td><td>0.9%</td><td class='uri'>http://purl.jp/bio/11/mbgd#domain</td></tr><tr><td>9</td><td>3,403,784</td><td>0.9%</td><td class='uri'>http://biohackathon.org/resource/faldo#begin</td></tr><tr><td>10</td><td>474,533</td><td>0.1%</td><td class='uri'>http://purl.jp/bio/11/orth#inDataset</td></tr><tr><td>11</td><td>42</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#isDefinedBy</td></tr><tr><td>12</td><td>14</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subPropertyOf</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/mbgd/summary04_hist.png' alt='mbgd edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/mbgd/summary04_hist.png' alt='mbgd document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-medgen">
@@ -770,7 +775,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-medgen">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-medgen">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -785,7 +790,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 1 (total rows: 1)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>100.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/medgen/summary04_hist.png' alt='medgen edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/medgen/summary04_hist.png' alt='medgen document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-mediadive">
@@ -793,7 +798,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-mediadive">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-mediadive">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -808,7 +813,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 16 (total rows: 429,625)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>146,338</td><td>34.1%</td><td class='uri'>https://purl.dsmz.de/schema/partOfMedium</td></tr><tr><td>2</td><td>72,151</td><td>16.8%</td><td class='uri'>https://purl.dsmz.de/schema/containsIngredient</td></tr><tr><td>3</td><td>68,001</td><td>15.8%</td><td class='uri'>https://purl.dsmz.de/schema/relatedToStrain</td></tr><tr><td>4</td><td>40,380</td><td>9.4%</td><td class='uri'>https://purl.dsmz.de/schema/partOfSolution</td></tr><tr><td>5</td><td>35,541</td><td>8.3%</td><td class='uri'>https://purl.dsmz.de/schema/includesIngredient</td></tr><tr><td>6</td><td>23,353</td><td>5.4%</td><td class='uri'>https://purl.dsmz.de/schema/modifiedBy</td></tr><tr><td>7</td><td>8,517</td><td>2.0%</td><td class='uri'>https://purl.dsmz.de/schema/includesSolution</td></tr><tr><td>8</td><td>8,517</td><td>2.0%</td><td class='uri'>https://purl.dsmz.de/schema/hasMainSolution</td></tr><tr><td>9</td><td>5,737</td><td>1.3%</td><td class='uri'>https://purl.dsmz.de/schema/relatedToSolution</td></tr><tr><td>10</td><td>5,428</td><td>1.3%</td><td class='uri'>https://purl.dsmz.de/schema/firstDefinedInMedium</td></tr><tr><td>11</td><td>4,978</td><td>1.2%</td><td class='uri'>https://purl.dsmz.de/schema/usedInSolution</td></tr><tr><td>12</td><td>3,073</td><td>0.7%</td><td class='uri'>https://purl.dsmz.de/schema/partOfModification</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/mediadive/summary04_hist.png' alt='mediadive edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/mediadive/summary04_hist.png' alt='mediadive document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-microbedbjp">
@@ -816,7 +821,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-microbedbjp">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-microbedbjp">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -831,7 +836,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 15 (total rows: 10,157,878)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,178,250</td><td>21.4%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>2,176,914</td><td>21.4%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>3</td><td>2,176,566</td><td>21.4%</td><td class='uri'>http://ddbj.nig.ac.jp/ontologies/taxonomy/rank</td></tr><tr><td>4</td><td>2,176,517</td><td>21.4%</td><td class='uri'>http://ddbj.nig.ac.jp/ontologies/taxonomy/geneticCode</td></tr><tr><td>5</td><td>1,447,304</td><td>14.2%</td><td class='uri'>http://ddbj.nig.ac.jp/ontologies/taxonomy/geneticCodeMt</td></tr><tr><td>6</td><td>1,636</td><td>0.0%</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0002162</td></tr><tr><td>7</td><td>496</td><td>0.0%</td><td class='uri'>http://purl.jp/bio/11/mdbv#has_analysis</td></tr><tr><td>8</td><td>109</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#isDefinedBy</td></tr><tr><td>9</td><td>35</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr><tr><td>10</td><td>31</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subPropertyOf</td></tr><tr><td>11</td><td>6</td><td>0.0%</td><td class='uri'>http://www.w3.org/2002/07/owl#equivalentClass</td></tr><tr><td>12</td><td>5</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/microbedbjp/summary04_hist.png' alt='microbedbjp edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/microbedbjp/summary04_hist.png' alt='microbedbjp document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-nando">
@@ -839,7 +844,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-nando">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-nando">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -854,7 +859,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 2 (total rows: 3,622)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,782</td><td>76.8%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>2</td><td>840</td><td>23.2%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/nando/summary04_hist.png' alt='nando edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/nando/summary04_hist.png' alt='nando document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-ncbigene">
@@ -862,7 +867,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-ncbigene">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-ncbigene">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -877,7 +882,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 1 (total rows: 26,822,006)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>26,822,006</td><td>100.0%</td><td class='uri'>http://purl.org/net/orth#hasOrtholog</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/ncbigene/summary04_hist.png' alt='ncbigene edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/ncbigene/summary04_hist.png' alt='ncbigene document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-nikkaji">
@@ -885,7 +890,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-nikkaji">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-nikkaji">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -900,7 +905,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 4 (total rows: 49,073,906)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>21,031,674</td><td>42.9%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>21,031,674</td><td>42.9%</td><td class='uri'>http://semanticscience.org/resource/CHEMINF_000200</td></tr><tr><td>3</td><td>3,505,279</td><td>7.1%</td><td class='uri'>http://www.w3.org/2002/07/owl#sameAs</td></tr><tr><td>4</td><td>3,505,279</td><td>7.1%</td><td class='uri'>http://semanticscience.org/resource/SIO_000221</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/nikkaji/summary04_hist.png' alt='nikkaji edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/nikkaji/summary04_hist.png' alt='nikkaji document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-oma">
@@ -908,7 +913,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-oma">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-oma">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -923,7 +928,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 20 (total rows: 113,471,445)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>25,628,537</td><td>22.6%</td><td class='uri'>http://purl.org/lscr#xrefNCBIRefSeq</td></tr><tr><td>2</td><td>18,952,056</td><td>16.7%</td><td class='uri'>http://purl.org/lscr#xrefUniprot</td></tr><tr><td>3</td><td>14,278,849</td><td>12.6%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>4</td><td>12,818,141</td><td>11.3%</td><td class='uri'>http://purl.org/net/orth#hasHomologousMember</td></tr><tr><td>5</td><td>9,461,142</td><td>8.3%</td><td class='uri'>http://purl.org/net/orth#hasTaxonomicRange</td></tr><tr><td>6</td><td>6,997,304</td><td>6.2%</td><td class='uri'>http://purl.org/lscr#xrefNCBIProtein</td></tr><tr><td>7</td><td>6,608,409</td><td>5.8%</td><td class='uri'>http://purl.org/net/orth#inDataset</td></tr><tr><td>8</td><td>6,213,650</td><td>5.5%</td><td class='uri'>http://purl.org/lscr#xrefEnsemblTranscript</td></tr><tr><td>9</td><td>5,184,799</td><td>4.6%</td><td class='uri'>http://purl.org/lscr#xrefEnsemblProtein</td></tr><tr><td>10</td><td>3,885,545</td><td>3.4%</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0001018</td></tr><tr><td>11</td><td>2,594,143</td><td>2.3%</td><td class='uri'>http://purl.org/lscr#xrefEMBLSequence</td></tr><tr><td>12</td><td>460,238</td><td>0.4%</td><td class='uri'>http://purl.org/lscr#xrefSwissProt</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/oma/summary04_hist.png' alt='oma edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/oma/summary04_hist.png' alt='oma document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-opentggates">
@@ -931,7 +936,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-opentggates">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-opentggates">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -946,7 +951,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 16 (total rows: 188,413)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>85,774</td><td>45.5%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/probe</td></tr><tr><td>2</td><td>44,213</td><td>23.5%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/hasSample</td></tr><tr><td>3</td><td>17,881</td><td>9.5%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/hasControlSample</td></tr><tr><td>4</td><td>17,874</td><td>9.5%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/hasTestSample</td></tr><tr><td>5</td><td>5,620</td><td>3.0%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/findings</td></tr><tr><td>6</td><td>5,620</td><td>3.0%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/grade</td></tr><tr><td>7</td><td>4,691</td><td>2.5%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/topography</td></tr><tr><td>8</td><td>2,346</td><td>1.2%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/experimentalCondition</td></tr><tr><td>9</td><td>682</td><td>0.4%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/sample</td></tr><tr><td>10</td><td>682</td><td>0.4%</td><td class='uri'>http://purl.org/dc/terms/isPartOf</td></tr><tr><td>11</td><td>603</td><td>0.3%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>12</td><td>603</td><td>0.3%</td><td class='uri'>http://purl.jp/bio/101/opentggates/ontology/exposedCompound</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/opentggates/summary04_hist.png' alt='opentggates edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/opentggates/summary04_hist.png' alt='opentggates document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-paconto">
@@ -954,7 +959,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-paconto">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-paconto">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -969,7 +974,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 5 (total rows: 5,140)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>5,045</td><td>98.2%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>39</td><td>0.8%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr><tr><td>3</td><td>22</td><td>0.4%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr><tr><td>4</td><td>22</td><td>0.4%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>5</td><td>12</td><td>0.2%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/paconto/summary04_hist.png' alt='paconto edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/paconto/summary04_hist.png' alt='paconto document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-pbo">
@@ -977,7 +982,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-pbo">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-pbo">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -992,7 +997,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 3 (total rows: 2,267)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,146</td><td>94.7%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>2</td><td>115</td><td>5.1%</td><td class='uri'>http://semanticscience.org/resource/SIO000001</td></tr><tr><td>3</td><td>6</td><td>0.3%</td><td class='uri'>http://purl.obolibrary.org/obo/BFO0000050</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/pbo/summary04_hist.png' alt='pbo edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/pbo/summary04_hist.png' alt='pbo document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-pdb">
@@ -1000,7 +1005,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 0 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-pdb">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-pdb">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1015,7 +1020,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 80 (total rows: 1,700,496,339)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1,408,322,040</td><td>82.8%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#of_datablock</td></tr><tr><td>2</td><td>74,053,884</td><td>4.4%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#reference_to_chem_comp</td></tr><tr><td>3</td><td>42,106,364</td><td>2.5%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#referenced_by_pdbx_unobs_or_zero_occ_residues</td></tr><tr><td>4</td><td>31,757,441</td><td>1.9%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#referenced_by_pdbx_unobs_or_zero_occ_atoms</td></tr><tr><td>5</td><td>27,929,867</td><td>1.6%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>6</td><td>17,242,101</td><td>1.0%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#referenced_by_struct_conn</td></tr><tr><td>7</td><td>17,242,101</td><td>1.0%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#reference_to_struct_conn_type</td></tr><tr><td>8</td><td>14,941,182</td><td>0.9%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#link_to_go</td></tr><tr><td>9</td><td>9,502,600</td><td>0.6%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#referenced_by_struct_conf</td></tr><tr><td>10</td><td>9,502,600</td><td>0.6%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#reference_to_struct_conf_type</td></tr><tr><td>11</td><td>6,206,441</td><td>0.4%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#link_to_interpro</td></tr><tr><td>12</td><td>5,563,126</td><td>0.3%</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#link_to_chem_comp</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/pdb/summary04_hist.png' alt='pdb edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/pdb/summary04_hist.png' alt='pdb document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-pgdbj">
@@ -1023,7 +1028,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-pgdbj">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-pgdbj">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1038,7 +1043,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 3 (total rows: 3,369,609)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1,905,823</td><td>56.6%</td><td class='uri'>http://purl.jp/bio/11/orth#member</td></tr><tr><td>2</td><td>1,463,785</td><td>43.4%</td><td class='uri'>http://rdfs.org/ns/void#inDataset</td></tr><tr><td>3</td><td>1</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#isDefinedBy</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/pgdbj/summary04_hist.png' alt='pgdbj edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/pgdbj/summary04_hist.png' alt='pgdbj document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-polyinfo">
@@ -1046,7 +1051,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-polyinfo">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-polyinfo">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1061,7 +1066,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 4 (total rows: 1,461)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>512</td><td>35.0%</td><td class='uri'>http://purl.org/dc/terms/referecens</td></tr><tr><td>2</td><td>401</td><td>27.4%</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr><tr><td>3</td><td>372</td><td>25.5%</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0000057</td></tr><tr><td>4</td><td>176</td><td>12.0%</td><td class='uri'>http://purl.obolibrary.org/obo/BFO_0000051</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/polyinfo/summary04_hist.png' alt='polyinfo edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/polyinfo/summary04_hist.png' alt='polyinfo document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-proteinatlas">
@@ -1069,7 +1074,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-proteinatlas">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-proteinatlas">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1084,7 +1089,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 2 (total rows: 3,044,747)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,029,837</td><td>66.7%</td><td class='uri'>http://purl.org/net/provenance/ns#usedData</td></tr><tr><td>2</td><td>1,014,910</td><td>33.3%</td><td class='uri'>http://www.nanopub.org/nschema#hasAssertion</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/proteinatlas/summary04_hist.png' alt='proteinatlas edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/proteinatlas/summary04_hist.png' alt='proteinatlas document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-pubcasefinder">
@@ -1092,7 +1097,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-pubcasefinder">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-pubcasefinder">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1107,7 +1112,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 3 (total rows: 52,509)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>40,338</td><td>76.8%</td><td class='uri'>http://semanticscience.org/resource/SIO_000205</td></tr><tr><td>2</td><td>12,143</td><td>23.1%</td><td class='uri'>http://nanbyodata.jp/ontology/nando#hasInheritance</td></tr><tr><td>3</td><td>28</td><td>0.1%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/pubcasefinder/summary04_hist.png' alt='pubcasefinder edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/pubcasefinder/summary04_hist.png' alt='pubcasefinder document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-pubchem">
@@ -1115,7 +1120,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 0 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-pubchem">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-pubchem">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1130,7 +1135,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 21 (total rows: 5,008,482,850)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>2,797,056,287</td><td>55.8%</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr><tr><td>2</td><td>1,637,524,298</td><td>32.7%</td><td class='uri'>http://purl.org/spar/cito/isDiscussedBy</td></tr><tr><td>3</td><td>339,778,198</td><td>6.8%</td><td class='uri'>http://purl.org/dc/terms/source</td></tr><tr><td>4</td><td>114,308,250</td><td>2.3%</td><td class='uri'>http://semanticscience.org/resource/SIO_000011</td></tr><tr><td>5</td><td>62,049,313</td><td>1.2%</td><td class='uri'>http://semanticscience.org/resource/CHEMINF_000461</td></tr><tr><td>6</td><td>27,535,734</td><td>0.5%</td><td class='uri'>http://semanticscience.org/resource/CHEMINF_000480</td></tr><tr><td>7</td><td>11,280,779</td><td>0.2%</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0000056</td></tr><tr><td>8</td><td>7,640,828</td><td>0.2%</td><td class='uri'>http://rdf.ncbi.nlm.nih.gov/pubchem/vocabulary#has_parent</td></tr><tr><td>9</td><td>6,319,594</td><td>0.1%</td><td class='uri'>http://semanticscience.org/resource/CHEMINF_000455</td></tr><tr><td>10</td><td>3,188,753</td><td>0.1%</td><td class='uri'>http://semanticscience.org/resource/CHEMINF_000462</td></tr><tr><td>11</td><td>1,713,419</td><td>0.0%</td><td class='uri'>http://www.bioassayontology.org/bao#BAO_0000209</td></tr><tr><td>12</td><td>23,315</td><td>0.0%</td><td class='uri'>http://purl.org/dc/terms/subject</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/pubchem/summary04_hist.png' alt='pubchem edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/pubchem/summary04_hist.png' alt='pubchem document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-quanto">
@@ -1138,7 +1143,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-quanto">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-quanto">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1153,7 +1158,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 2 (total rows: 18)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>14</td><td>77.8%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>2</td><td>4</td><td>22.2%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/quanto/summary04_hist.png' alt='quanto edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/quanto/summary04_hist.png' alt='quanto document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-reactome">
@@ -1161,7 +1166,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-reactome">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-reactome">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1176,7 +1181,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 21 (total rows: 5,176,193)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>1,871,941</td><td>36.2%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#xref</td></tr><tr><td>2</td><td>595,425</td><td>11.5%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#dataSource</td></tr><tr><td>3</td><td>416,129</td><td>8.0%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#cellularLocation</td></tr><tr><td>4</td><td>286,423</td><td>5.5%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#physicalEntity</td></tr><tr><td>5</td><td>259,030</td><td>5.0%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#componentStoichiometry</td></tr><tr><td>6</td><td>259,030</td><td>5.0%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#component</td></tr><tr><td>7</td><td>255,483</td><td>4.9%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#entityReference</td></tr><tr><td>8</td><td>221,164</td><td>4.3%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#memberPhysicalEntity</td></tr><tr><td>9</td><td>185,123</td><td>3.6%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#left</td></tr><tr><td>10</td><td>157,661</td><td>3.0%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#right</td></tr><tr><td>11</td><td>120,877</td><td>2.3%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#pathwayComponent</td></tr><tr><td>12</td><td>117,539</td><td>2.3%</td><td class='uri'>http://www.biopax.org/release/biopax-level3.owl#organism</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/reactome/summary04_hist.png' alt='reactome edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/reactome/summary04_hist.png' alt='reactome document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-refex">
@@ -1184,7 +1189,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-refex">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-refex">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1199,7 +1204,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 3 (total rows: 15,433,164)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>15,396,791</td><td>99.8%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>36,371</td><td>0.2%</td><td class='uri'>http://purl.jp/bio/01/refexo#refexSample</td></tr><tr><td>3</td><td>2</td><td>0.0%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/refex/summary04_hist.png' alt='refex edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/refex/summary04_hist.png' alt='refex document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-rhea">
@@ -1207,7 +1212,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-rhea">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-rhea">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1222,7 +1227,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 9 (total rows: 378,136)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>144,104</td><td>38.1%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>2</td><td>36,142</td><td>9.6%</td><td class='uri'>http://rdf.rhea-db.org/directionalReaction</td></tr><tr><td>3</td><td>35,566</td><td>9.4%</td><td class='uri'>http://rdf.rhea-db.org/products</td></tr><tr><td>4</td><td>35,566</td><td>9.4%</td><td class='uri'>http://rdf.rhea-db.org/substrates</td></tr><tr><td>5</td><td>35,566</td><td>9.4%</td><td class='uri'>http://rdf.rhea-db.org/side</td></tr><tr><td>6</td><td>35,566</td><td>9.4%</td><td class='uri'>http://rdf.rhea-db.org/transformableTo</td></tr><tr><td>7</td><td>35,566</td><td>9.4%</td><td class='uri'>http://rdf.rhea-db.org/substratesOrProducts</td></tr><tr><td>8</td><td>18,071</td><td>4.8%</td><td class='uri'>http://rdf.rhea-db.org/bidirectionalReaction</td></tr><tr><td>9</td><td>1,989</td><td>0.5%</td><td class='uri'>http://rdf.rhea-db.org/reactivePart</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/rhea/summary04_hist.png' alt='rhea edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/rhea/summary04_hist.png' alt='rhea document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-ssbd">
@@ -1230,7 +1235,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-ssbd">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-ssbd">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1245,7 +1250,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 2 (total rows: 424)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>405</td><td>95.5%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>19</td><td>4.5%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/ssbd/summary04_hist.png' alt='ssbd edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/ssbd/summary04_hist.png' alt='ssbd document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-togoid">
@@ -1253,7 +1258,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-togoid">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-togoid">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1268,7 +1273,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 21 (total rows: 153,731,587)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>76,317,124</td><td>49.6%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000094</td></tr><tr><td>2</td><td>76,317,124</td><td>49.6%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000095</td></tr><tr><td>3</td><td>170,660</td><td>0.1%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000002</td></tr><tr><td>4</td><td>139,325</td><td>0.1%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000107</td></tr><tr><td>5</td><td>139,325</td><td>0.1%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000106</td></tr><tr><td>6</td><td>126,799</td><td>0.1%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000063</td></tr><tr><td>7</td><td>126,799</td><td>0.1%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000062</td></tr><tr><td>8</td><td>100,883</td><td>0.1%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000117</td></tr><tr><td>9</td><td>100,883</td><td>0.1%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000116</td></tr><tr><td>10</td><td>55,804</td><td>0.0%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000001</td></tr><tr><td>11</td><td>35,736</td><td>0.0%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000034</td></tr><tr><td>12</td><td>35,736</td><td>0.0%</td><td class='uri'>http://togoid.dbcls.jp/ontology#TIO_000035</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/togoid/summary04_hist.png' alt='togoid edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/togoid/summary04_hist.png' alt='togoid document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-uniprot">
@@ -1276,7 +1281,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 0 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-uniprot">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-uniprot">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1291,7 +1296,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 50 (total rows: 17,795,603,394)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>4,839,340,868</td><td>27.2%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>2,325,764,193</td><td>13.1%</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>3</td><td>2,149,975,614</td><td>12.1%</td><td class='uri'>http://purl.uniprot.org/core/database</td></tr><tr><td>4</td><td>1,542,263,564</td><td>8.7%</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr><tr><td>5</td><td>1,332,240,577</td><td>7.5%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</td></tr><tr><td>6</td><td>1,158,030,859</td><td>6.5%</td><td class='uri'>http://purl.uniprot.org/core/classifiedWith</td></tr><tr><td>7</td><td>1,040,628,752</td><td>5.8%</td><td class='uri'>http://purl.uniprot.org/core/annotation</td></tr><tr><td>8</td><td>917,426,868</td><td>5.2%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</td></tr><tr><td>9</td><td>284,859,971</td><td>1.6%</td><td class='uri'>http://purl.uniprot.org/core/context</td></tr><tr><td>10</td><td>278,954,646</td><td>1.6%</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</td></tr><tr><td>11</td><td>278,945,417</td><td>1.6%</td><td class='uri'>http://purl.uniprot.org/core/citation</td></tr><tr><td>12</td><td>239,500,291</td><td>1.3%</td><td class='uri'>http://purl.uniprot.org/core/sequence</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/uniprot/summary04_hist.png' alt='uniprot edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/uniprot/summary04_hist.png' alt='uniprot document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-wikidata">
@@ -1299,7 +1304,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 0 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-wikidata">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-wikidata">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1314,7 +1319,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 18,000 (total rows: 3,488,818,923)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>507,878,473</td><td>14.6%</td><td class='uri'>http://www.w3.org/ns/prov#wasDerivedFrom</td></tr><tr><td>2</td><td>311,680,086</td><td>8.9%</td><td class='uri'>http://www.wikidata.org/prop/direct/P2860</td></tr><tr><td>3</td><td>213,246,816</td><td>6.1%</td><td class='uri'>http://schema.org/about</td></tr><tr><td>4</td><td>149,204,432</td><td>4.3%</td><td class='uri'>http://www.wikidata.org/prop/P2093</td></tr><tr><td>5</td><td>120,399,290</td><td>3.5%</td><td class='uri'>http://www.wikidata.org/prop/direct/P31</td></tr><tr><td>6</td><td>118,076,025</td><td>3.4%</td><td class='uri'>http://www.wikidata.org/prop/reference/value/P813</td></tr><tr><td>7</td><td>116,363,547</td><td>3.3%</td><td class='uri'>http://www.wikidata.org/prop/reference/P248</td></tr><tr><td>8</td><td>104,967,719</td><td>3.0%</td><td class='uri'>http://wikiba.se/ontology#quantityUnit</td></tr><tr><td>9</td><td>95,770,332</td><td>2.7%</td><td class='uri'>http://schema.org/isPartOf</td></tr><tr><td>10</td><td>56,779,451</td><td>1.6%</td><td class='uri'>http://wikiba.se/ontology#quantityNormalized</td></tr><tr><td>11</td><td>54,081,538</td><td>1.6%</td><td class='uri'>http://www.wikidata.org/prop/P1476</td></tr><tr><td>12</td><td>51,194,574</td><td>1.5%</td><td class='uri'>http://www.wikidata.org/prop/P577</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/wikidata/summary04_hist.png' alt='wikidata edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/wikidata/summary04_hist.png' alt='wikidata document length distribution'></div>
     </section>
     
     <section class="dataset-block" id="ds-wurcs">
@@ -1322,7 +1327,7 @@
       <div class="progress">パイプライン進捗: <strong>完了（パイプライン・サマリーとも完了）</strong></div>
       <div class='stage-checklist'><span class='stage-badge stage-done' title='00 ダウンロード'>✓ 00 ダウンロード</span><span class='stage-badge stage-done' title='01 TSV抽出'>✓ 01 TSV抽出</span><span class='stage-badge stage-done' title='02 graph/literal分割'>✓ 02 graph/literal分割</span><span class='stage-badge stage-done' title='03 ドキュメント集約'>✓ 03 ドキュメント集約</span><span class='stage-badge stage-done' title='04 最終タグ付きトリプル'>✓ 04 最終タグ付きトリプル</span><span class='stage-badge stage-done' title='01サマリー'>✓ 01サマリー</span><span class='stage-badge stage-done' title='02サマリー'>✓ 02サマリー</span><span class='stage-badge stage-done' title='03サマリー'>✓ 03サマリー</span><span class='stage-badge stage-done' title='04サマリー'>✓ 04サマリー</span><span class='stage-badge stage-done' title='04ヒストグラム'>✓ 04ヒストグラム</span><span class='stage-badge stage-done' title='04 relation頻度'>✓ 04 relation頻度</span></div>
       <div class="progress">KGEベンチマーク進捗: 16 / 16 組み合わせ完了
-        (<a href="../benchmark_full/report.html#ds-wurcs">詳細指標 →</a>)</div>
+        (<a href="../benchmark_full/report_ja.html#ds-wurcs">詳細指標 →</a>)</div>
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
@@ -1337,7 +1342,7 @@
         <h4>relation (edge type) 頻度 上位</h4>
         <p class='muted'>distinct relations: 10 (total rows: 1,151,580)</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>513,262</td><td>44.6%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_GLIPS</td></tr><tr><td>2</td><td>256,643</td><td>22.3%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_LIN</td></tr><tr><td>3</td><td>155,808</td><td>13.5%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_monosaccharide</td></tr><tr><td>4</td><td>133,775</td><td>11.6%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_basetype</td></tr><tr><td>5</td><td>84,216</td><td>7.3%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_GLIP</td></tr><tr><td>6</td><td>4,526</td><td>0.4%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#subsumes</td></tr><tr><td>7</td><td>2,991</td><td>0.3%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_MOD</td></tr><tr><td>8</td><td>268</td><td>0.0%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_LIPS</td></tr><tr><td>9</td><td>88</td><td>0.0%</td><td class='uri'>http://www.glycoinfo.org/glyco/owl/wurcs#has_LIP</td></tr><tr><td>10</td><td>3</td><td>0.0%</td><td class='uri'>http://purl.org/pav/contributedBy</td></tr></tbody></table>
       </div>
-      <div class="combo"><h4>エッジ数/次数分布</h4><img class='hist-img' src='../summaries/wurcs/summary04_hist.png' alt='wurcs edge/degree distribution'></div>
+      <div class='combo'><h4>ドキュメント長の分布</h4><img class='hist-img' src='../summaries/wurcs/summary04_hist.png' alt='wurcs document length distribution'></div>
     </section>
     
 </div>

@@ -3,22 +3,99 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>RDF2TAG レポート</title>
+<title>RDF2TAG – レポート / Reports</title>
+<meta name="description" content="RDF Portal のデータセットをテキスト付きグラフに変換した結果と、知識グラフ埋め込みベンチマークのレポート。 Reports on converting RDF Portal datasets into text-attributed graphs and benchmarking knowledge graph embeddings.">
 <style>
-  :root { color-scheme: light dark; }
-  body { max-width: 720px; margin: 0 auto; padding: 40px 16px; line-height: 1.7;
-         font-family: system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
-  li { margin: 12px 0; }
+  :root {
+    color-scheme: light;
+    --bg: #f9f9f7; --surface: #fff; --text: #0b0b0b; --text2: #52514e;
+    --border: #e1e0d9; --accent: #1f66bd; --on-accent: #fff; --tint: #eaf1fa;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      color-scheme: dark;
+      --bg: #0d0d0d; --surface: #1a1a19; --text: #fff; --text2: #c3c2b7;
+      --border: #2c2c2a; --accent: #7db3f5; --on-accent: #0d0d0d; --tint: #16243a;
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 16px/1.7 system-ui, -apple-system, "Segoe UI", "Hiragino Sans", "Noto Sans JP", sans-serif; }
+  .wrap { max-width: 960px; margin: 0 auto; padding: 56px 20px 48px; }
+  h1 { font-size: 40px; line-height: 1.2; margin: 0 0 16px; }
+  h2 { font-size: 20px; line-height: 1.4; margin: 0; }
+  p { margin: 0; }
+  a { color: var(--accent); }
+  p[lang="en"] { color: var(--text2); }
+  .lead { max-width: 44em; }
+  .lead + .lead { margin-top: 8px; font-size: 15px; }
+
+  .flow { display: flex; flex-wrap: wrap; gap: 8px 10px; align-items: center; list-style: none;
+    margin: 28px 0 36px; padding: 0; font-size: 14px; }
+  .flow li { display: flex; align-items: center; gap: 10px; }
+  .flow li + li::before { content: "→"; color: var(--text2); }
+  .flow span { background: var(--tint); border-radius: 6px; padding: 4px 12px; }
+
+  .cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 20px; }
+  .card { display: flex; flex-direction: column; background: var(--surface);
+    border: 1px solid var(--border); border-radius: 12px; padding: 24px; }
+  .card .en-title { font-size: 15px; margin: 2px 0 14px; }
+  .card .desc { font-size: 15px; }
+  .card .desc + .desc { font-size: 14px; margin-top: 8px; }
+  .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: auto; padding-top: 22px; }
+  .actions a { display: block; text-align: center; text-decoration: none; font-weight: 600;
+    padding: 10px 12px; border-radius: 8px; border: 1px solid var(--accent);
+    background: var(--accent); color: var(--on-accent); }
+  .actions a:hover { text-decoration: underline; }
+  a:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+
+  footer { margin-top: 40px; padding-top: 18px; border-top: 1px solid var(--border);
+    display: flex; flex-wrap: wrap; gap: 6px 24px; font-size: 14px; }
 </style>
 </head>
 <body>
-<h1>RDF2TAG レポート</h1>
-<ul>
-  <li><a href="report/dataset_report.html">RDF Portal データセット 処理結果レポート</a><br>
-    各データセットのパイプライン処理結果と統計</li>
-  <li><a href="benchmark_full/report.html">KGE ベンチマーク結果レポート</a><br>
-    知識グラフ埋め込みモデルの学習・評価結果</li>
-</ul>
-<p><a href="https://github.com/kojima-r/RDF2TAG">GitHub リポジトリ</a></p>
+<div class="wrap">
+  <header>
+    <h1>RDF2TAG</h1>
+    <p class="lead">RDF Portal が公開するデータセットを、ノードにテキストが紐づいたグラフ（TAG: Text Attributed Graph）に変換し、知識グラフ埋め込み（KGE）モデルを評価するプロジェクトです。</p>
+    <p class="lead" lang="en">We convert the datasets published on RDF Portal into text-attributed graphs (TAG), in which every node carries text, and use them to benchmark knowledge graph embedding (KGE) models.</p>
+    <ol class="flow" aria-label="処理の流れ / Processing flow">
+      <li><span>RDF (N-Triples)</span></li>
+      <li><span>TSV</span></li>
+      <li><span>グラフ + 文書 / Graph + documents</span></li>
+      <li><span>TAG</span></li>
+      <li><span>KGE ベンチマーク / Benchmark</span></li>
+    </ol>
+  </header>
+
+  <main class="cards">
+    <section class="card" aria-labelledby="dataset-title">
+      <h2 id="dataset-title">データセット処理結果</h2>
+      <p class="en-title" lang="en">Dataset processing report</p>
+      <p class="desc">RDF から TAG への変換結果をデータセットごとに掲載。トリプル数、サイズ、主なリレーション、ドキュメント長の分布を確認できます。</p>
+      <p class="desc" lang="en">RDF-to-TAG conversion results for each dataset: triple counts, sizes, most frequent relations and document length distributions.</p>
+      <div class="actions">
+        <a href="report/dataset_report_ja.html" hreflang="ja" aria-label="データセット処理結果（日本語）">日本語</a>
+        <a href="report/dataset_report_en.html" hreflang="en" lang="en" aria-label="Dataset processing report (English)">English</a>
+      </div>
+    </section>
+
+    <section class="card" aria-labelledby="bench-title">
+      <h2 id="bench-title">KGE ベンチマーク結果</h2>
+      <p class="en-title" lang="en">KGE benchmark report</p>
+      <p class="desc">8種類の埋め込みモデルによるリンク予測の精度（MRR、Hits@k）を比較。用語の解説と実験設定の詳細も載せています。</p>
+      <p class="desc" lang="en">Link prediction accuracy (MRR, Hits@k) of eight embedding models, with a glossary of key terms and the full experimental settings.</p>
+      <div class="actions">
+        <a href="benchmark_full/report_ja.html" hreflang="ja" aria-label="KGE ベンチマーク結果（日本語）">日本語</a>
+        <a href="benchmark_full/report_en.html" hreflang="en" lang="en" aria-label="KGE benchmark report (English)">English</a>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <a href="https://github.com/kojima-r/RDF2TAG">ソースコード / Source code (GitHub)</a>
+    <a href="https://rdfportal.org/">データ提供元 / Data source (RDF Portal)</a>
+  </footer>
+</div>
 </body>
 </html>

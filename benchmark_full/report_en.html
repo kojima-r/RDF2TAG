@@ -1,9 +1,11 @@
 <!doctype html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>KGE Full-Scale Benchmark Report</title>
+<link rel="alternate" hreflang="ja" href="report_ja.html">
+<link rel="alternate" hreflang="en" href="report_en.html">
 <script>
   window.MathJax = {
     tex: { inlineMath: [['$', '$']], displayMath: [['$$', '$$']] },
@@ -30,6 +32,9 @@
     margin: 0; padding: 24px 16px 64px; background: var(--bg); color: var(--text);
     font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
   }
+  .lang-switch { display: flex; justify-content: flex-end; gap: 4px; margin-bottom: 8px; font-size: 12.5px; }
+  .lang-switch > * { padding: 3px 12px; border: 1px solid var(--border); border-radius: 999px; text-decoration: none; }
+  .lang-switch [aria-current] { background: var(--accent); border-color: var(--accent); color: #fff; font-weight: 600; }
   .wrap { max-width: 1180px; margin: 0 auto; }
   h1 { font-size: 24px; margin: 0 0 4px; }
   h2 { font-size: 18px; margin: 40px 0 12px; border-bottom: 1px solid var(--border); padding-bottom: 6px; }
@@ -91,10 +96,11 @@
 </head>
 <body>
 <div class="wrap">
+<nav class='lang-switch' aria-label='Language'><a href='report_ja.html' lang='ja' hreflang='ja' onclick='this.hash=location.hash'>日本語</a><span aria-current='page'>English</span></nav>
   <h1>KGE Full-Scale Benchmark</h1>
   <div class="subtitle">Head/Tail prediction &mdash; filtered MRR / Hits@1 / Hits@5 / Hits@10, every
   method run against the FULL dataset (no subsampling) for both datasets.<br>
-  Generated 2026-12-16 09:57:33 &middot; rev 8270013</div>
+  Generated 2026-12-16 10:32:09 &middot; rev 40cb5dd</div>
   <div class="progress">OpenBioLink runs completed: 16 / 16
     &nbsp;|&nbsp; RDF Portal datasets: 63
     (896 / 1008 total runs completed)</div>
