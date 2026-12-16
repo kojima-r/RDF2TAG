@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Build benchmark_full/report.html (Japanese) and report_en.html (English)
+"""Build benchmark_full/report_ja.html (Japanese) and report_en.html (English)
 from results/results_openbiolink.jsonl,
 results/results_<dataset>.jsonl (one per RDF Portal dataset carried through
 data_prep_data03.py -- see 00download.py / rdfportal_registry.py at the repo
@@ -34,7 +34,7 @@ import report_text_ja
 
 # lang -> (output file, text module). Both pages are rendered from the same loaded data.
 PAGES = {
-    "ja": ("report.html", report_text_ja),
+    "ja": ("report_ja.html", report_text_ja),
     "en": ("report_en.html", report_text_en),
 }
 LANG_NAMES = {"ja": "日本語", "en": "English"}

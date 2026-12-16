@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Full-scale grid runner for OpenBioLink (1-vs-all training path), dim=200
 (matching common KGE-literature settings, e.g. the LibKGE OpenBioLink-HQ
-table this benchmark's report.html cites), with periodic early-stopping
+table this benchmark's report_en.html cites), with periodic early-stopping
 checks on a validation subsample (see train_eval.run's val_subsample_size)
 since full-scale filtered-ranking evaluation is the dominant per-epoch cost
 otherwise (measured: ~30s/20k triples). The final reported test metrics are

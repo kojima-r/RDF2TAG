@@ -134,12 +134,12 @@ http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk
 | `mem_guard.py` | 長時間動作する学習プロセス自身の RSS＋swap 使用量を監視し、システム全体のメモリ上限に近づいたら即座にプロセスを終了させる安全装置（GPU メモリではなく、ホストの RAM＋swap を見るもの）。 |
 | `run_all_benchmarks.py` | 00〜04 パイプラインが完了している全データセットに対して `data_prep_data03.py` → `run_data03.py` を順に実行するドライバ。 |
 | `run_all_benchmarks.sh` | `run_all_benchmarks.py` を一度だけ実行するシェルスクリプト（`./run_all_benchmarks.sh`）。新しくパイプラインが完了したデータセットが増えたタイミングなどで、必要なときに手動で実行する。 |
-| `make_report.py` | `results/*.jsonl` と `data/<dataset>/<split>/stats.json` から `report.html`（日本語）と `report_en.html`（英語）のベンチマーク結果レポートを生成する。 |
+| `make_report.py` | `results/*.jsonl` と `data/<dataset>/<split>/stats.json` から `report_ja.html`（日本語）と `report_en.html`（英語）のベンチマーク結果レポートを生成する。 |
 | `report_text_ja.py` / `report_text_en.py` | `make_report.py` が使う日本語・英語の文章。片方を変更したらもう片方も合わせて更新する。 |
 | `data/<dataset>/` | `data_prep_data03.py` の出力一式（生成方法は次節参照）：`entity2id.tsv` / `relation2id.tsv`（語彙）、`proj/` `vocab_parts/`（中間データ）、`random/` `random_clean/`（各分割方式の `train.tsv` / `valid.tsv` / `test.tsv` と `stats.json`）。 |
 | `results/results_<dataset>.jsonl` | `run_data03.py` が追記していく、(データセット, 分割方式, モデル) ごとの学習・評価結果。 |
 | `logs/` | `data_prep_data03.py` / `run_data03.py` の実行ログ（データセットごと）。 |
-| `report.html` / `report_en.html` | `make_report.py` が生成するベンチマーク結果の HTML レポート（日本語 / 英語）。 |
+| `report_ja.html` / `report_en.html` | `make_report.py` が生成するベンチマーク結果の HTML レポート（日本語 / 英語）。 |
 
 ### `benchmark_full/data/<dataset>/` の生成方法
 
@@ -192,10 +192,10 @@ http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk
 
 | ファイル | 役割 |
 |---|---|
-| `build_dataset_report.py` | `summaries/` `.pipeline_state/` `benchmark_full/{data,results}/` を集計し、各データセットの 00〜04 パイプラインの進捗と KGE ベンチマークの状況をまとめた `dataset_report.html`（日本語）と `dataset_report_en.html`（英語）を生成する。 |
+| `build_dataset_report.py` | `summaries/` `.pipeline_state/` `benchmark_full/{data,results}/` を集計し、各データセットの 00〜04 パイプラインの進捗と KGE ベンチマークの状況をまとめた `dataset_report_ja.html`（日本語）と `dataset_report_en.html`（英語）を生成する。 |
 | `build_work_report.py` | `logs/` `summaries/` `benchmark_full/logs/` を集計し、各ステージの所要時間・ディスク使用量・失敗状況などインフラ運用目線のレポート `work_report.html` を生成する。 |
 | `common.py` | 上記 2 つのレポート生成スクリプトが共有するパース処理・グラフ描画（インライン SVG）のヘルパー。 |
-| `dataset_report.html` / `dataset_report_en.html` / `work_report.html` | 上記スクリプトの出力。パイプラインが進むたびに再生成することで最新の状態を反映できる。 |
+| `dataset_report_ja.html` / `dataset_report_en.html` / `work_report.html` | 上記スクリプトの出力。パイプラインが進むたびに再生成することで最新の状態を反映できる。 |
 
 ### GitHub Pages での公開
 
@@ -204,8 +204,8 @@ http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk
 | ページ | 日本語 | 英語 |
 |---|---|---|
 | ランディングページ（`gh-pages` の `index.html`） | https://kojima-r.github.io/RDF2TAG/ | 同左（日英併記） |
-| データセット処理結果 | https://kojima-r.github.io/RDF2TAG/report/dataset_report.html | https://kojima-r.github.io/RDF2TAG/report/dataset_report_en.html |
-| KGE ベンチマーク結果 | https://kojima-r.github.io/RDF2TAG/benchmark_full/report.html | https://kojima-r.github.io/RDF2TAG/benchmark_full/report_en.html |
+| データセット処理結果 | https://kojima-r.github.io/RDF2TAG/report/dataset_report_ja.html | https://kojima-r.github.io/RDF2TAG/report/dataset_report_en.html |
+| KGE ベンチマーク結果 | https://kojima-r.github.io/RDF2TAG/benchmark_full/report_ja.html | https://kojima-r.github.io/RDF2TAG/benchmark_full/report_en.html |
 
 `gh-pages` は worktree として `../RDF2TAG-pages` にチェックアウトしておく
 （無い場合は `git fetch origin && git worktree add ../RDF2TAG-pages gh-pages`）。
@@ -214,7 +214,7 @@ http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk
 ```bash
 (cd benchmark_full && python3 make_report.py)
 python3 report/build_dataset_report.py
-cp --parents benchmark_full/report{,_en}.html report/dataset_report{,_en}.html summaries/*/summary04_hist.png ../RDF2TAG-pages/
+cp --parents benchmark_full/report_{ja,en}.html report/dataset_report_{ja,en}.html summaries/*/summary04_hist.png ../RDF2TAG-pages/
 git -C ../RDF2TAG-pages add -A
 git -C ../RDF2TAG-pages commit -m "Update reports"
 git -C ../RDF2TAG-pages push

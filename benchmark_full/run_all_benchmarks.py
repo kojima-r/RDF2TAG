@@ -12,7 +12,7 @@ is logged and skipped; one bad/oversized dataset never blocks the rest of the sw
 This is the GPU-bound, slow half of the two-phase pipeline (the other half, run_all_datasets.py at
 the repo root, is the CPU/IO-bound download+tagging phase) -- expect this to dominate wall-clock
 time by a wide margin once more than a couple of large datasets are queued up (chembl alone took
-~30h for this stage; see report.html's per-run wall_seconds for the full history). Run this only
+~30h for this stage; see report_en.html's per-run wall_seconds for the full history). Run this only
 for datasets you actually want benchmarked; re-run it later to pick up any dataset whose pipeline
 stage finished after this was last started (it re-scans ../data03/ each time it starts).
 

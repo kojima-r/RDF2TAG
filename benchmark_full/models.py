@@ -49,7 +49,7 @@ scored against the full entity matrix and mixed by a learned softmax gate,
 giving P(o|s,r) = sum_k pi_k(h_sr) * softmax(f_k(h_sr) E^T). We use a
 single-linear-layer f_k (h_sr -> K*dim, reshaped, tanh) rather than the
 paper's two-layer MLP per component, as a time-boxed simplification that
-keeps the core mixture-of-softmax mechanism intact; see report.html.
+keeps the core mixture-of-softmax mechanism intact; see report_en.html.
 """
 import math
 

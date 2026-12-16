@@ -46,7 +46,7 @@ query is masked to -inf before ranking (exactly like the exhaustive
 protocol's filtering, just restricted to this smaller candidate pool). This
 gives an unbiased-ish, reproducible (fixed generator seed) approximation of
 filtered MRR/Hits@k -- NOT numerically comparable to train_eval.py's
-exhaustive-candidate metrics on openbiolink; report.html labels these
+exhaustive-candidate metrics on openbiolink; report_en.html labels these
 separately for that reason.
 """
 import json
