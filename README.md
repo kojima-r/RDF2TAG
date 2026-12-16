@@ -1,115 +1,117 @@
 # RDF2TAG
 
-RDF Portal (https://rdfportal.org/) が公開している各データセットの N-Triples を取得し、
-TSV 化 → グラフ／文書への分割・結合を経て **TAG（Text Attributed Graph：ノードに
-テキストが紐づいたグラフ）** 形式のタグ付きトリプルを生成するパイプラインと、その成果物を
-使って知識グラフ埋め込み（KGE）モデルのベンチマークを行う一式のコード・データをまとめた
-リポジトリです。
+**English** | [日本語](README_ja.md)
 
-以下、ディレクトリ・ファイルごとに「現在それが何をするものか」を説明します。
+This repository contains a pipeline that downloads the N-Triples of each dataset published on
+RDF Portal (https://rdfportal.org/), converts them to TSV, splits them into graphs and documents, and
+joins these back together to produce tagged triples in the **TAG (Text Attributed Graph: a graph whose
+nodes carry text)** format. It also contains the code and data for benchmarking knowledge graph
+embedding (KGE) models on the result.
 
-## 全体の処理の流れ
+The sections below describe what each directory and file currently does.
+
+## Overall flow
 
 ```
-data00/ (生 .nt.gz)
+data00/ (raw .nt.gz)
    │ 01to_tsv.py
    ▼
-data01/ (6列 TSV)
+data01/ (6-column TSV)
    │ 02to_tag1.py
    ▼
 data02/ (*.graph.tsv / *.literal.tsv)
    │ 03to_tag2.py
    ▼
-data02/ (*.doc.tsv が追加生成される)
+data02/ (*.doc.tsv is added)
    │ 04to_tag3.py
    ▼
-data03/ (*.tag.tsv … doc 付きの最終トリプル)
+data03/ (*.tag.tsv … final triples with docs)
    │ benchmark_full/data_prep_data03.py → run_data03.py
    ▼
-benchmark_full/data/, results/ （KGE 学習用データとベンチマーク結果）
+benchmark_full/data/, results/ (KGE training data and benchmark results)
 ```
 
-各段階は `.pipeline_state/<dataset>/<stage>.done` というマーカーファイルで完了済みかどうかを
-管理しており、同じコマンドを何度実行しても未完了の部分だけが再実行されます（中断・再実行に
-対して安全な設計）。
+Completion of each stage is tracked with a marker file, `.pipeline_state/<dataset>/<stage>.done`.
+Running the same command again only re-runs the unfinished parts, so the pipeline can safely be
+interrupted and restarted.
 
 ---
 
-## リポジトリ直下のスクリプト
+## Scripts in the repository root
 
-### パイプライン本体（00〜04）
+### Pipeline stages (00–04)
 
-| ファイル | 役割 |
+| File | Role |
 |---|---|
-| `00download.py` | RDF Portal から `*.nt.gz` を `data00/<dataset>/` にダウンロードする。 |
-| `01to_tsv.py` | `data00/` の N-Triples を 6 列（node1種別・relation種別・node2種別・node1・relation・node2）の TSV に変換し `data01/` に出力する。 |
-| `02to_tag1.py` | `data01/` の TSV を、node2 が URI の行（`*.graph.tsv`）と LITERAL の行（`*.literal.tsv`、ソート済み）に振り分けて `data02/` に出力する。 |
-| `03to_tag2.py` | `data02/*.literal.tsv` を node1 ごとに集約し、1ノードにつき1行の「ドキュメント」（そのノードが持つ relation/value の並び）として `data02/*.doc.tsv` に出力する。 |
-| `04to_tag3.py` | `data02/*.graph.tsv` と `data02/*.doc.tsv` を結合（inner join）し、各エッジの node1・node2 それぞれに紐づく doc 文字列を付加した 8 列の最終データを `data03/*.tag.tsv` に出力する。DuckDB（ディスクバック接続）を使用し、バッチ単位でコネクションを張り直すことで大規模データでも安定して動作するようにしている。 |
+| `00download.py` | Downloads `*.nt.gz` from RDF Portal into `data00/<dataset>/`. |
+| `01to_tsv.py` | Converts the N-Triples in `data00/` into 6-column TSV (node1 type, relation type, node2 type, node1, relation, node2) and writes it to `data01/`. |
+| `02to_tag1.py` | Splits the TSV in `data01/` into rows whose node2 is a URI (`*.graph.tsv`) and rows whose node2 is a LITERAL (`*.literal.tsv`, sorted), and writes them to `data02/`. |
+| `03to_tag2.py` | Aggregates `data02/*.literal.tsv` by node1 into one "document" per node, one node per line (the list of relation/value pairs that node has), and writes it to `data02/*.doc.tsv`. |
+| `04to_tag3.py` | Inner-joins `data02/*.graph.tsv` with `data02/*.doc.tsv` and writes the final 8-column data, in which each edge carries the doc strings of both node1 and node2, to `data03/*.tag.tsv`. It uses DuckDB with a disk-backed connection and reconnects for every batch, so that it runs stably even on large datasets. |
 
-### サマリー生成（各ステージの統計・グラフ）
+### Summaries (statistics and plots for each stage)
 
-| ファイル | 役割 |
+| File | Role |
 |---|---|
-| `01summary.py` | `data01/` の行数・ノード種別分布などを集計し `summaries/<dataset>/summary01.txt` に出力する。 |
-| `02summary.py` | `data02/*.graph.tsv` / `*.literal.tsv` の行数・relation種類数などを集計し `summaries/<dataset>/summary02.txt` に出力する。 |
-| `03summary.py` | `data02/*.doc.tsv` のペア数・文字列長などを集計し `summaries/<dataset>/summary03.txt` に出力する。 |
-| `04summary.py` | `data03/*.tag.tsv` の行数・doc 結合率などを集計し `summaries/<dataset>/summary04.txt` に出力する。 |
-| `04summary_hist.py` | `data03/*.tag.tsv` の doc1/doc2 の文字列長ヒストグラムを `summaries/<dataset>/summary04_hist.png` に出力する。 |
-| `04summary_edge.py` | `data03/*.tag.tsv` における relation（エッジ種別）の出現頻度を集計し、`summaries/<dataset>/summary04_edge.txt` と棒グラフ `summary04_edge.png` を出力する。 |
+| `01summary.py` | Summarizes `data01/` (row counts, node type distribution, etc.) into `summaries/<dataset>/summary01.txt`. |
+| `02summary.py` | Summarizes `data02/*.graph.tsv` / `*.literal.tsv` (row counts, number of distinct relations, etc.) into `summaries/<dataset>/summary02.txt`. |
+| `03summary.py` | Summarizes `data02/*.doc.tsv` (number of pairs, string lengths, etc.) into `summaries/<dataset>/summary03.txt`. |
+| `04summary.py` | Summarizes `data03/*.tag.tsv` (row counts, doc join rate, etc.) into `summaries/<dataset>/summary04.txt`. |
+| `04summary_hist.py` | Writes histograms of the doc1/doc2 string lengths in `data03/*.tag.tsv` to `summaries/<dataset>/summary04_hist.png`. |
+| `04summary_edge.py` | Counts how often each relation (edge type) occurs in `data03/*.tag.tsv`, and writes `summaries/<dataset>/summary04_edge.txt` and a bar chart, `summary04_edge.png`. |
 
-### オーケストレーション・ユーティリティ
+### Orchestration and utilities
 
-| ファイル | 役割 |
+| File | Role |
 |---|---|
-| `run_pipeline.py` | 1 データセットに対して 00〜04 の各ステージとサマリー生成をまとめて実行するドライバ。各ステージは `.pipeline_state/` のマーカーを見て完了済みならスキップする。 |
-| `run_all_datasets.py` | RDF Portal 上の全データセットに対して `run_pipeline.py` を順番に実行するマスタードライバ。1 つのデータセットが失敗しても次に進む。 |
-| `rdfportal_registry.py` | RDF Portal の N-Triples 一覧ページからデータセット名の一覧を取得し、`rdfportal_datasets.json` にキャッシュする。 |
-| `rdfportal_datasets.json` | `rdfportal_registry.py` が生成する、RDF Portal 上の既知データセット名一覧のキャッシュファイル。 |
+| `run_pipeline.py` | Driver that runs stages 00–04 and the summaries for one dataset. Stages already marked as complete in `.pipeline_state/` are skipped. |
+| `run_all_datasets.py` | Master driver that runs `run_pipeline.py` for every dataset on RDF Portal in turn. If one dataset fails, it moves on to the next. |
+| `rdfportal_registry.py` | Gets the list of dataset names from RDF Portal's N-Triples listing page and caches it in `rdfportal_datasets.json`. |
+| `rdfportal_datasets.json` | Cache file, generated by `rdfportal_registry.py`, listing the known dataset names on RDF Portal. |
 
 ---
 
-## データ・状態用ディレクトリ
+## Data and state directories
 
-| ディレクトリ | 内容 |
+| Directory | Contents |
 |---|---|
-| `data00/<dataset>/` | ダウンロードした生の `*.nt.gz`（サブディレクトリ構造があるデータセットはそのまま保持）。 |
-| `data01/<dataset>/` | 6 列 TSV 化された中間データ。 |
-| `data02/<dataset>/` | `*.graph.tsv`（URI-URI の行）・`*.literal.tsv`（URI-LITERAL の行、ソート済み）・`*.doc.tsv`（ノードごとの集約ドキュメント）。 |
-| `data03/<dataset>/` | 最終成果物の `batch*.tag.tsv`（graph と doc を結合した 8 列データ、詳細は次節）。このパイプラインの最終出力であり、後続のベンチマーク処理の入力になる。 |
-| `.pipeline_state/<dataset>/` | 各ステージ（`00download.done` など）の完了マーカー。空ファイルで、存在すること自体が「完了」を意味する。 |
-| `summaries/<dataset>/` | 各 `*summary*.py` が出力するテキスト集計・グラフ画像。 |
-| `logs/` | `run_all_datasets.py` 自体のログ（`run_all_datasets.log` など）と、`logs/pipeline/<dataset>/` 以下に各ステージ・各データセットごとの実行ログ。 |
+| `data00/<dataset>/` | The raw downloaded `*.nt.gz` files (subdirectory structure is preserved for datasets that have one). |
+| `data01/<dataset>/` | Intermediate data converted to 6-column TSV. |
+| `data02/<dataset>/` | `*.graph.tsv` (URI–URI rows), `*.literal.tsv` (URI–LITERAL rows, sorted) and `*.doc.tsv` (aggregated document for each node). |
+| `data03/<dataset>/` | The final product, `batch*.tag.tsv` (8-column data joining graph and doc; see the next section). This is the final output of the pipeline and the input to the benchmark. |
+| `.pipeline_state/<dataset>/` | Completion markers for each stage (`00download.done`, etc.). They are empty files; their existence alone means "complete". |
+| `summaries/<dataset>/` | Text summaries and plots written by the `*summary*.py` scripts. |
+| `logs/` | Logs of `run_all_datasets.py` itself (`run_all_datasets.log`, etc.), plus execution logs for each stage of each dataset under `logs/pipeline/<dataset>/`. |
 
-### `data03/*.tag.tsv` の詳細（TAG 形式）
+### `data03/*.tag.tsv` in detail (the TAG format)
 
-パイプラインの最終出力。**8 列タブ区切り**で、RDF のトリプル（node1 --relation--> node2）
-1件につき、両端のノードに紐づく doc 文字列を付加した 1 行になっています。
+This is the final output of the pipeline. It is **tab-separated with 8 columns**. Each line represents
+one RDF triple (node1 --relation--> node2) together with the doc strings of the nodes at both ends.
 
-| 列 | 内容 |
+| Column | Contents |
 | --- | --- |
-| 1 | node1 タイプ（`URI` / `LITERAL`） |
-| 2 | relation タイプ |
-| 3 | node2 タイプ |
-| 4 | node1 ID（URI） |
-| 5 | relation ID（URI） |
-| 6 | node2 ID（URI） |
-| 7 | node1 に紐づく doc 文字列 |
-| 8 | node2 に紐づく doc 文字列 |
+| 1 | node1 type (`URI` / `LITERAL`) |
+| 2 | relation type |
+| 3 | node2 type |
+| 4 | node1 ID (URI) |
+| 5 | relation ID (URI) |
+| 6 | node2 ID (URI) |
+| 7 | doc string of node1 |
+| 8 | doc string of node2 |
 
-**doc 文字列（列 7・8）の区切り文字**: `03to_tag2.py` が、そのノードを node1 とする
-他の全トリプル（`*.literal.tsv` 由来）を1つの文字列に集約したもので、次の形式です。
+**Delimiters in the doc strings (columns 7 and 8)**: `03to_tag2.py` aggregates all the other triples that
+have the node as node1 (taken from `*.literal.tsv`) into a single string in the following format.
 
 ```
-<ノード自身の URI>###<relation1の URI>|||<値1>###<relation2の URI>|||<値2>### ...
+<URI of the node itself>###<URI of relation1>|||<value1>###<URI of relation2>|||<value2>### ...
 ```
 
-- 先頭セグメントはノード自身の URI（`|||` は含まない）。
-- 2 番目以降の各セグメントは `relation の URI` と `値` を `|||`（セグメント内の区切り、
-  `03to_tag2.py --sep1`、既定値）で連結したもの。
-- セグメント同士は `###`（セグメント間の区切り、`03to_tag2.py --sep2`、既定値）で連結。
+- The first segment is the URI of the node itself (it contains no `|||`).
+- Each segment from the second onward is a `relation URI` and a `value` joined with `|||` (the delimiter
+  within a segment; `03to_tag2.py --sep1`, default value).
+- Segments are joined with `###` (the delimiter between segments; `03to_tag2.py --sep2`, default value).
 
-例（`chembl` の実データより、一部省略）:
+Example (from the actual `chembl` data, partly omitted):
 
 ```
 http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk/terms/chembl#chemblId|||CHEMBL14130###http://www.w3.org/2000/01/rdf-schema#label|||P-NITROPHENOL### ...
@@ -117,99 +119,101 @@ http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk
 
 ---
 
-## `benchmark_full/` — データセットごとの KGE ベンチマーク
+## `benchmark_full/` — KGE benchmark for each dataset
 
-`data03/*.tag.tsv` が揃ったデータセットそれぞれに対して、知識グラフ埋め込み（KGE）モデルの
-学習・評価を行う一式。
+Everything needed to train and evaluate knowledge graph embedding (KGE) models on each dataset whose
+`data03/*.tag.tsv` is complete.
 
-| ファイル / ディレクトリ | 役割 |
+| File / directory | Role |
 |---|---|
-| `data_prep_data03.py` | `data03/*.tag.tsv` から `data/<dataset>/` を生成する（生成方法は次節参照）。 |
-| `run_data03.py` | `data/<dataset>/` を使い、8 種類の KGE モデル（`models.py`）を負例サンプリング方式（`train_eval_ns.py`）で学習・評価するグリッドランナー。結果は `results/results_<dataset>.jsonl` に追記される。エンティティ数が多すぎて GPU メモリに収まらないと判断した場合は、学習を行わず安全にスキップする（詳細は後述）。 |
-| `models.py` | 8 種類の KGE スコアリングモデルの実装（全モデル共通のインターフェースを持ち、同一の学習・評価ループで扱える）。 |
-| `train_eval.py` | 1-vs-all（全エンティティに対する softmax）方式の学習・フィルタ済みランキング評価の共通実装。比較的小規模なデータセット（`run_openbiolink.py` など）で使用。 |
-| `train_eval_ns.py` | エンティティ数が膨大で 1-vs-all が現実的でないデータセット向けの、負例サンプリング方式の学習・サンプリング評価の共通実装（`run_data03.py` が使用）。 |
-| `splits.py` | トリプル集合から train/valid/test を分割するユーティリティ（`random` / `random_clean` の2方式）。`random_clean` はノードペアの漏洩（train にある (h,t) ペアが valid/test にも現れる）を除去する。 |
-| `data_prep_openbiolink.py` / `run_openbiolink.py` | 外部の参照データセット OpenBioLink を同じ枠組みで学習・評価するための一式（固定の比較対象として利用）。 |
-| `mem_guard.py` | 長時間動作する学習プロセス自身の RSS＋swap 使用量を監視し、システム全体のメモリ上限に近づいたら即座にプロセスを終了させる安全装置（GPU メモリではなく、ホストの RAM＋swap を見るもの）。 |
-| `run_all_benchmarks.py` | 00〜04 パイプラインが完了している全データセットに対して `data_prep_data03.py` → `run_data03.py` を順に実行するドライバ。 |
-| `run_all_benchmarks.sh` | `run_all_benchmarks.py` を一度だけ実行するシェルスクリプト（`./run_all_benchmarks.sh`）。新しくパイプラインが完了したデータセットが増えたタイミングなどで、必要なときに手動で実行する。 |
-| `make_report.py` | `results/*.jsonl` と `data/<dataset>/<split>/stats.json` から `report_ja.html`（日本語）と `report_en.html`（英語）のベンチマーク結果レポートを生成する。 |
-| `report_text_ja.py` / `report_text_en.py` | `make_report.py` が使う日本語・英語の文章。片方を変更したらもう片方も合わせて更新する。 |
-| `data/<dataset>/` | `data_prep_data03.py` の出力一式（生成方法は次節参照）：`entity2id.tsv` / `relation2id.tsv`（語彙）、`proj/` `vocab_parts/`（中間データ）、`random/` `random_clean/`（各分割方式の `train.tsv` / `valid.tsv` / `test.tsv` と `stats.json`）。 |
-| `results/results_<dataset>.jsonl` | `run_data03.py` が追記していく、(データセット, 分割方式, モデル) ごとの学習・評価結果。 |
-| `logs/` | `data_prep_data03.py` / `run_data03.py` の実行ログ（データセットごと）。 |
-| `report_ja.html` / `report_en.html` | `make_report.py` が生成するベンチマーク結果の HTML レポート（日本語 / 英語）。 |
+| `data_prep_data03.py` | Generates `data/<dataset>/` from `data03/*.tag.tsv` (see the next section for how). |
+| `run_data03.py` | Grid runner that uses `data/<dataset>/` to train and evaluate 8 KGE models (`models.py`) with negative sampling (`train_eval_ns.py`). Results are appended to `results/results_<dataset>.jsonl`. If it determines that a dataset has too many entities to fit in GPU memory, it safely skips it without training (details below). |
+| `models.py` | Implementations of the 8 KGE scoring models. They all share one interface, so the same training/evaluation loop handles every model. |
+| `train_eval.py` | Shared implementation of 1-vs-all training (softmax over all entities) and filtered ranking evaluation. Used for relatively small datasets (e.g. by `run_openbiolink.py`). |
+| `train_eval_ns.py` | Shared implementation of negative-sampling training and sampled evaluation, for datasets with so many entities that 1-vs-all is impractical (used by `run_data03.py`). |
+| `splits.py` | Utility that splits a set of triples into train/valid/test (two methods: `random` and `random_clean`). `random_clean` removes node-pair leakage, where an (h,t) pair in train also appears in valid/test. |
+| `data_prep_openbiolink.py` / `run_openbiolink.py` | Scripts for training and evaluating on OpenBioLink, an external reference dataset, within the same framework (used as a fixed point of comparison). |
+| `mem_guard.py` | Safety mechanism that monitors the RSS + swap usage of the long-running training process itself and terminates it immediately when it approaches the system-wide memory limit (it watches host RAM + swap, not GPU memory). |
+| `run_all_benchmarks.py` | Driver that runs `data_prep_data03.py` → `run_data03.py` in turn for every dataset that has completed the 00–04 pipeline. |
+| `run_all_benchmarks.sh` | Shell script that runs `run_all_benchmarks.py` once (`./run_all_benchmarks.sh`). Run it manually when needed, for example when more datasets have completed the pipeline. |
+| `make_report.py` | Generates the benchmark reports `report_ja.html` (Japanese) and `report_en.html` (English) from `results/*.jsonl` and `data/<dataset>/<split>/stats.json`. |
+| `report_text_ja.py` / `report_text_en.py` | The Japanese and English text used by `make_report.py`. When you change one, update the other to match. |
+| `data/<dataset>/` | All output of `data_prep_data03.py` (see the next section for how it is generated): `entity2id.tsv` / `relation2id.tsv` (vocabulary), `proj/` `vocab_parts/` (intermediate data), and `random/` `random_clean/` (`train.tsv` / `valid.tsv` / `test.tsv` and `stats.json` for each split method). |
+| `results/results_<dataset>.jsonl` | Training and evaluation results for each (dataset, split method, model), appended by `run_data03.py`. |
+| `logs/` | Execution logs of `data_prep_data03.py` / `run_data03.py` (per dataset). |
+| `report_ja.html` / `report_en.html` | HTML reports of the benchmark results (Japanese / English), generated by `make_report.py`. |
 
-### `benchmark_full/data/<dataset>/` の生成方法
+### How `benchmark_full/data/<dataset>/` is generated
 
-`data_prep_data03.py --dataset <dataset> --stage all` を実行すると、`data03/<dataset>/*.tag.tsv`
-（全シャード、サブサンプリングなし）から以下の5ステージを順に実行し、`data/<dataset>/` 以下に
-出力する。各ステージは出力が既にあればスキップされるため、中断しても安全に再実行できる
-（`--stage N` で特定ステージのみ実行することも可能）。
+`data_prep_data03.py --dataset <dataset> --stage all` runs the following five stages in order on
+`data03/<dataset>/*.tag.tsv` (all shards, no subsampling) and writes the results under
+`data/<dataset>/`. A stage is skipped if its output already exists, so the script can safely be re-run
+after an interruption (`--stage N` runs only the given stage).
 
-1. **stage1（射影）**: シャードごとに並列実行。各 `*.tag.tsv` の head/relation/tail 列（テキスト）
-   を抽出して `data/<dataset>/proj/<shard>.tsv` に書き出すと同時に、そのシャード内で重複排除した
-   エンティティ／リレーションの一覧を `data/<dataset>/vocab_parts/<shard>.{ent,rel}.txt` に書き出す。
-2. **stage2（語彙統合）**: 外部ソート（`sort -u`）で全シャード分の vocab_parts を統合・重複排除し、
-   `entities_sorted.txt` / `relations_sorted.txt` を作成。その行番号をそのまま ID として
-   `entity2id.tsv` / `relation2id.tsv`（`id\tlabel` 形式）を生成する。
-3. **stage3（ID変換・分割）**: entity2id / relation2id をメモリ上にロードし、シャードを固定順で
-   1パス処理しながら各トリプルを ID 化。`random.Random(42)` を1トリプルごとに1回進めて
-   80/10/10 の比率で train/valid/test に振り分け、`data/<dataset>/random/{train,valid,test}.tsv`
-   （ID 化済みトリプル）に書き出す。
-4. **stage4（inductive-safe クリーンアップ）**: valid/test に含まれるトリプルのうち、train に
-   一度も出現しないエンティティ／リレーションを参照するものを train 側に移動し、
-   `random/{train,valid,test}.tsv` を更新する。
-5. **stage5（random_clean）**: stage3/4 で確定した `random/` の分割に対し、ノードペア漏洩
-   （train にある (head, tail) ペアが valid/test にも現れること）を除去したバージョンを
-   `data/<dataset>/random_clean/{train,valid,test}.tsv` として別途生成する。
+1. **stage1 (projection)**: Runs in parallel, one job per shard. Extracts the head/relation/tail columns
+   (text) of each `*.tag.tsv` into `data/<dataset>/proj/<shard>.tsv`, and at the same time writes the
+   entities/relations deduplicated within that shard to
+   `data/<dataset>/vocab_parts/<shard>.{ent,rel}.txt`.
+2. **stage2 (vocabulary merge)**: Merges and deduplicates the vocab_parts of all shards with an external
+   sort (`sort -u`) to create `entities_sorted.txt` / `relations_sorted.txt`. The line numbers are used
+   directly as IDs to generate `entity2id.tsv` / `relation2id.tsv` (`id\tlabel` format).
+3. **stage3 (ID conversion and split)**: Loads entity2id / relation2id into memory and converts each triple
+   to IDs in a single pass over the shards in a fixed order. `random.Random(42)` is advanced once per
+   triple to assign it to train/valid/test in an 80/10/10 ratio, and the ID-converted triples are written
+   to `data/<dataset>/random/{train,valid,test}.tsv`.
+4. **stage4 (inductive-safe cleanup)**: Moves valid/test triples that refer to an entity or relation that
+   never appears in train into train, and updates `random/{train,valid,test}.tsv`.
+5. **stage5 (random_clean)**: From the `random/` split finalized in stages 3 and 4, generates a separate
+   version with node-pair leakage removed (a (head, tail) pair in train that also appears in valid/test),
+   as `data/<dataset>/random_clean/{train,valid,test}.tsv`.
 
-超大規模データセット（数十億トリプル級）でもメモリに乗り切るよう、stage3 以降の
-エンティティ／リレーション ID 照合はディスク上の mmap＋二分探索（`DiskIdIndex`）や
-外部ソート（`SortedKeySet`）を用いた、メモリ使用量を抑えた実装になっている。
+To fit in memory even for extremely large datasets (billions of triples), entity/relation ID lookups from
+stage3 onward use memory-saving implementations based on on-disk mmap + binary search (`DiskIdIndex`) and
+external sorting (`SortedKeySet`).
 
-### 大規模データセットの除外（GPU メモリによる事前判定）
+### Excluding large datasets (advance check against GPU memory)
 
-`run_data03.py` は学習グリッドを開始する前に、`entity2id.tsv` の行数（エンティティ数）から
-ピーク GPU メモリ使用量を見積もり、GPU の実使用可能容量を超えると判断した場合はそのデータセット
-全体をスキップする（確実に失敗する学習のために、多時間かかるバンドル読み込みを繰り返す無駄を
-避けるため）。
+Before starting the training grid, `run_data03.py` estimates peak GPU memory usage from the number of lines
+in `entity2id.tsv` (the number of entities). If the estimate exceeds the usable GPU capacity, the whole
+dataset is skipped. This avoids repeating a data bundle load that takes many hours for training that is
+certain to fail.
 
-- 見積もり式: `ピーク使用量(byte) = entity数 × dim × (62e9 / (83,960,622 × 60))`
-  （dim=60 固定。係数は chembl の実測値 —— 83,960,622 エンティティ・dim=60 で全8モデル中の
-  ピークが約 62GB だったこと —— から算出した、エンティティ数・dim に対して線形なキャリブレーション）。
-- 実使用可能容量 = GPU 総メモリ × **80%**（残り20%はアクティベーションやメモリ断片化などの
-  ための余白）。
-- 見積もりピークがこの実使用可能容量を超えるデータセットは、学習を一切行わずスキップする。
+- Estimate: `peak usage (bytes) = number of entities × dim × (62e9 / (83,960,622 × 60))`
+  (dim is fixed at 60). The coefficient is a calibration that is linear in the number of entities and dim,
+  derived from a measurement on chembl: with 83,960,622 entities and dim=60, the peak across all 8 models
+  was about 62 GB.
+- Usable capacity = total GPU memory × **80%** (the remaining 20% is headroom for activations, memory
+  fragmentation and so on).
+- Datasets whose estimated peak exceeds this usable capacity are skipped without any training.
 
 ---
 
-## `report/` — 進捗・状態レポートの生成
+## `report/` — Progress and status reports
 
-パイプラインやベンチマークの実行結果（ログ・サマリー・状態ファイル）だけを読み取り、
-何も実行・変更せずに HTML レポートを組み立てるスクリプト群。
+Scripts that build HTML reports purely by reading the results of the pipeline and benchmark (logs,
+summaries and state files), without running or changing anything.
 
-| ファイル | 役割 |
+| File | Role |
 |---|---|
-| `build_dataset_report.py` | `summaries/` `.pipeline_state/` `benchmark_full/{data,results}/` を集計し、各データセットの 00〜04 パイプラインの進捗と KGE ベンチマークの状況をまとめた `dataset_report_ja.html`（日本語）と `dataset_report_en.html`（英語）を生成する。 |
-| `build_work_report.py` | `logs/` `summaries/` `benchmark_full/logs/` を集計し、各ステージの所要時間・ディスク使用量・失敗状況などインフラ運用目線のレポート `work_report.html` を生成する。 |
-| `common.py` | 上記 2 つのレポート生成スクリプトが共有するパース処理・グラフ描画（インライン SVG）のヘルパー。 |
-| `dataset_report_ja.html` / `dataset_report_en.html` / `work_report.html` | 上記スクリプトの出力。パイプラインが進むたびに再生成することで最新の状態を反映できる。 |
+| `build_dataset_report.py` | Aggregates `summaries/` `.pipeline_state/` `benchmark_full/{data,results}/` and generates `dataset_report_ja.html` (Japanese) and `dataset_report_en.html` (English), which summarize each dataset's progress through the 00–04 pipeline and the status of its KGE benchmark. |
+| `build_work_report.py` | Aggregates `logs/` `summaries/` `benchmark_full/logs/` and generates `work_report.html` (Japanese only), a report from an infrastructure operations perspective covering the time taken by each stage, disk usage, failures and so on. |
+| `common.py` | Parsing and chart-drawing (inline SVG) helpers shared by the two report scripts above. |
+| `dataset_report_ja.html` / `dataset_report_en.html` / `work_report.html` | Output of the scripts above. Regenerate them as the pipeline progresses to reflect the latest state. |
 
-### GitHub Pages での公開
+### Publishing on GitHub Pages
 
-公開用ファイルだけを置いた `gh-pages` ブランチのルートから配信する（`main` とは履歴を共有しない）。
+The site is served from the root of the `gh-pages` branch, which contains only the files to be published
+(it shares no history with `main`).
 
-| ページ | 日本語 | 英語 |
+| Page | Japanese | English |
 |---|---|---|
-| ランディングページ（`gh-pages` の `index.html`） | https://kojima-r.github.io/RDF2TAG/ | 同左（日英併記） |
-| データセット処理結果 | https://kojima-r.github.io/RDF2TAG/report/dataset_report_ja.html | https://kojima-r.github.io/RDF2TAG/report/dataset_report_en.html |
-| KGE ベンチマーク結果 | https://kojima-r.github.io/RDF2TAG/benchmark_full/report_ja.html | https://kojima-r.github.io/RDF2TAG/benchmark_full/report_en.html |
+| Landing page (`index.html` on `gh-pages`) | https://kojima-r.github.io/RDF2TAG/ | Same page (bilingual) |
+| Dataset processing report | https://kojima-r.github.io/RDF2TAG/report/dataset_report_ja.html | https://kojima-r.github.io/RDF2TAG/report/dataset_report_en.html |
+| KGE benchmark report | https://kojima-r.github.io/RDF2TAG/benchmark_full/report_ja.html | https://kojima-r.github.io/RDF2TAG/benchmark_full/report_en.html |
 
-`gh-pages` は worktree として `../RDF2TAG-pages` にチェックアウトしておく
-（無い場合は `git fetch origin && git worktree add ../RDF2TAG-pages gh-pages`）。
-更新手順（リポジトリのルートで実行）:
+Keep `gh-pages` checked out as a worktree at `../RDF2TAG-pages`
+(if it does not exist: `git fetch origin && git worktree add ../RDF2TAG-pages gh-pages`).
+To update the site, run the following from the repository root:
 
 ```bash
 (cd benchmark_full && python3 make_report.py)
@@ -222,9 +226,9 @@ git -C ../RDF2TAG-pages push
 
 ---
 
-## `viewer/` — データ可視化ビューワー
+## `viewer/` — Data viewer
 
-| ファイル | 役割 |
+| File | Role |
 |---|---|
-| `prepare_data.py` | `data03/*.tag.tsv` から一部のエッジをランダムサンプリングし、ブラウザで描画可能なサイズのグラフ JSON（`data/graph.json`）を生成する。 |
-| `index.html` | `data/graph.json` を cosmos.gl で描画する、ブラウザ上のグラフビューワー。 |
+| `prepare_data.py` | Randomly samples some of the edges in `data03/*.tag.tsv` and generates a graph JSON (`data/graph.json`) small enough to render in a browser. |
+| `index.html` | Browser-based graph viewer that renders `data/graph.json` with cosmos.gl. |
