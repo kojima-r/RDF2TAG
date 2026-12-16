@@ -58,6 +58,7 @@ interrupted and restarted.
 | `03summary.py` | Summarizes `data02/*.doc.tsv` (number of pairs, string lengths, etc.) into `summaries/<dataset>/summary03.txt`. |
 | `04summary.py` | Summarizes `data03/*.tag.tsv` (row counts, doc join rate, etc.) into `summaries/<dataset>/summary04.txt`. |
 | `04summary_hist.py` | Writes histograms of the doc1/doc2 string lengths in `data03/*.tag.tsv` to `summaries/<dataset>/summary04_hist.png`. |
+| `04summary_hist_counts.py` | Writes the doc1/doc2 length histograms as numbers to `summaries/<dataset>/summary04_hist_counts.json` (used for the combined statistics over all datasets). Datasets larger than 2 GB are estimated from randomly sampled rows. `--all` processes every dataset not counted yet. It is not part of `run_pipeline.py`, so run it manually. |
 | `04summary_edge.py` | Counts how often each relation (edge type) occurs in `data03/*.tag.tsv`, and writes `summaries/<dataset>/summary04_edge.txt` and a bar chart, `summary04_edge.png`. |
 
 ### Orchestration and utilities
@@ -197,6 +198,7 @@ summaries and state files), without running or changing anything.
 |---|---|
 | `build_dataset_report.py` | Aggregates `summaries/` `.pipeline_state/` `benchmark_full/{data,results}/` and generates `dataset_report_ja.html` (Japanese) and `dataset_report_en.html` (English), which summarize each dataset's progress through the 00–04 pipeline and the status of its KGE benchmark. |
 | `build_work_report.py` | Aggregates `logs/` `summaries/` `benchmark_full/logs/` and generates `work_report.html` (Japanese only), a report from an infrastructure operations perspective covering the time taken by each stage, disk usage, failures and so on. |
+| `overall.py` | Generates the "All datasets combined" section of `dataset_report`. It adds up the existing summaries (`summaries/`, etc.) to compute totals, distributions and the variation between datasets. |
 | `common.py` | Parsing and chart-drawing (inline SVG) helpers shared by the two report scripts above. |
 | `dataset_report_ja.html` / `dataset_report_en.html` / `work_report.html` | Output of the scripts above. Regenerate them as the pipeline progresses to reflect the latest state. |
 
@@ -217,6 +219,7 @@ To update the site, run the following from the repository root:
 
 ```bash
 (cd benchmark_full && python3 make_report.py)
+python3 04summary_hist_counts.py --all
 python3 report/build_dataset_report.py
 cp --parents benchmark_full/report_{ja,en}.html report/dataset_report_{ja,en}.html summaries/*/summary04_hist.png ../RDF2TAG-pages/
 git -C ../RDF2TAG-pages add -A

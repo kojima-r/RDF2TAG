@@ -58,6 +58,7 @@ benchmark_full/data/, results/ （KGE 学習用データとベンチマーク結
 | `03summary.py` | `data02/*.doc.tsv` のペア数・文字列長などを集計し `summaries/<dataset>/summary03.txt` に出力する。 |
 | `04summary.py` | `data03/*.tag.tsv` の行数・doc 結合率などを集計し `summaries/<dataset>/summary04.txt` に出力する。 |
 | `04summary_hist.py` | `data03/*.tag.tsv` の doc1/doc2 の文字列長ヒストグラムを `summaries/<dataset>/summary04_hist.png` に出力する。 |
+| `04summary_hist_counts.py` | doc1/doc2 の文字列長ヒストグラムを数値で `summaries/<dataset>/summary04_hist_counts.json` に出力する（全データセットの統合統計で使用）。2GB を超えるデータセットは、無作為に抽出した行から推定する。`--all` で未集計のデータセットをまとめて処理する。`run_pipeline.py` には含まれないため、手動で実行する。 |
 | `04summary_edge.py` | `data03/*.tag.tsv` における relation（エッジ種別）の出現頻度を集計し、`summaries/<dataset>/summary04_edge.txt` と棒グラフ `summary04_edge.png` を出力する。 |
 
 ### オーケストレーション・ユーティリティ
@@ -196,6 +197,7 @@ http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk
 |---|---|
 | `build_dataset_report.py` | `summaries/` `.pipeline_state/` `benchmark_full/{data,results}/` を集計し、各データセットの 00〜04 パイプラインの進捗と KGE ベンチマークの状況をまとめた `dataset_report_ja.html`（日本語）と `dataset_report_en.html`（英語）を生成する。 |
 | `build_work_report.py` | `logs/` `summaries/` `benchmark_full/logs/` を集計し、各ステージの所要時間・ディスク使用量・失敗状況などインフラ運用目線のレポート `work_report.html` を生成する。 |
+| `overall.py` | `dataset_report` の「全データセットの統合統計」の節を生成する。`summaries/` などの既存の集計を合算し、総数・分布・データセット間のばらつきを計算する。 |
 | `common.py` | 上記 2 つのレポート生成スクリプトが共有するパース処理・グラフ描画（インライン SVG）のヘルパー。 |
 | `dataset_report_ja.html` / `dataset_report_en.html` / `work_report.html` | 上記スクリプトの出力。パイプラインが進むたびに再生成することで最新の状態を反映できる。 |
 
@@ -215,6 +217,7 @@ http://rdf.ebi.ac.uk/resource/chembl/molecule/CHEMBL14130###http://rdf.ebi.ac.uk
 
 ```bash
 (cd benchmark_full && python3 make_report.py)
+python3 04summary_hist_counts.py --all
 python3 report/build_dataset_report.py
 cp --parents benchmark_full/report_{ja,en}.html report/dataset_report_{ja,en}.html summaries/*/summary04_hist.png ../RDF2TAG-pages/
 git -C ../RDF2TAG-pages add -A
