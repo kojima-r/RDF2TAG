@@ -64,6 +64,24 @@
   a { color: var(--accent); }
   code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
   
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi-k { color: var(--text2); font-size: 12px; }
+  .kpi-v { font-size: 24px; font-weight: 600; line-height: 1.35; }
+  .kpi-n { color: var(--muted); font-size: 11px; }
+  .combo p.muted { margin: 4px 0 10px; }
+  .scroll { overflow-x: auto; }
+  table.num-table th, table.num-table td { padding: 6px 0 6px 12px; border-bottom: 1px solid var(--border);
+    text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.num-table th:first-child, table.num-table td:first-child { text-align: left; padding-left: 0; }
+  table.num-table small { display: block; color: var(--muted); font-size: 11px; }
+  .combo details { margin-top: 8px; font-size: 12.5px; }
+  .combo summary { cursor: pointer; color: var(--accent); }
+
+  
+.viz-root .grid { stroke: var(--border); stroke-width: 1; }
+.viz-root .hit { fill: transparent; }
+.viz-root .col:hover .hit { fill: var(--border); fill-opacity: 0.45; }
 .viz-root text { font: 11.5px system-ui, -apple-system, "Segoe UI", sans-serif; }
 .bar-label { fill: var(--text2); }
 .bar-value { fill: var(--text2); font-variant-numeric: tabular-nums; }
@@ -87,8 +105,26 @@
     benchmark. This report is written for data scientists and lists the intermediate results and final
     output of every dataset. For the benchmark's accuracy metrics (MRR/Hits@k), see the
     <a href="../benchmark_full/report_en.html">KGE benchmark report</a>.<br>
-    Generated: 2026-12-16 10:32:10
+    Generated: 2026-12-16 13:14:41
   </div>
+
+  <section id="overall">
+  <h2>All datasets combined</h2>
+  <p class='muted'>Totals over the 54 datasets that have at least one final triple. Duplicates between datasets are not removed: a triple or document that occurs in several datasets is counted once for each. Only relation types are merged, by URI.</p>
+  <div class="kpis"><div class='kpi'><div class='kpi-k'>Datasets</div><div class='kpi-v'>54</div></div><div class='kpi'><div class='kpi-k'>Final triples</div><div class='kpi-v'>35.9B</div><div class='kpi-n'>35,916,015,171</div></div><div class='kpi'><div class='kpi-k'>Final size</div><div class='kpi-v'>56.2TB</div></div><div class='kpi'><div class='kpi-k'>Documents</div><div class='kpi-v'>25.3B</div><div class='kpi-n'>25,340,836,566</div></div><div class='kpi'><div class='kpi-k'>Attributes (relation/value pairs)</div><div class='kpi-v'>69.3B</div><div class='kpi-n'>69,282,566,647</div></div><div class='kpi'><div class='kpi-k'>Relation types (merged)</div><div class='kpi-v'>18,642</div></div><div class='kpi'><div class='kpi-k'>Source RDF triples</div><div class='kpi-v'>214B</div><div class='kpi-n'>213,972,334,282</div></div></div>
+  <div class="combo-grid">
+    <div class='combo'><h4>Totals for each pipeline stage</h4><p class='muted'>Stage 02 drops rows that contain a blank node (BLANK). Within each input file, stage 03 merges the attributes of a subject into one document (a subject that appears in several files is counted once for each).</p><p class='muted'>⚠ Possible incomplete processing: pdb (2,076,790,079 rows missing, 9.2%). Stage 02 has fewer rows than stage 01 minus its blank-node rows, so the figures from stage 02 onward are too low by that amount.</p><div class='scroll'><table class='num-table'><thead><tr><th>Stage</th><th>Count</th><th>Size</th><th>Files</th></tr></thead><tbody><tr><td>01: TSV extraction</td><td>213,972,334,282 rows</td><td>32.6TB</td><td>698,661</td></tr><tr><td>02: Graph/literal split</td><td>209,329,935,654 rows</td><td>32.0TB</td><td>1,397,322</td></tr><tr><td>03: Document aggregation</td><td>25,340,836,566 documents</td><td>8.0TB</td><td>698,661</td></tr><tr><td>04: Final tagged triples</td><td>35,916,015,171 triples</td><td>56.2TB</td><td>599</td></tr></tbody></table></div></div>
+    <div class='combo'><h4>Source RDF triples by type (subject-object)</h4><div class='scroll'><table class='num-table'><thead><tr><th>Type</th><th>Count</th><th>Share</th></tr></thead><tbody><tr><td>URI-URI</td><td>140,412,827,406</td><td>65.6%</td></tr><tr><td>URI-LITERAL</td><td>70,993,898,327</td><td>33.2%</td></tr><tr><td>BLANK-LITERAL</td><td>1,226,822,141</td><td>0.6%</td></tr><tr><td>BLANK-URI</td><td>807,828,572</td><td>0.4%</td></tr><tr><td>BLANK-BLANK</td><td>375,420,402</td><td>0.2%</td></tr><tr><td>URI-BLANK</td><td>155,537,434</td><td>0.1%</td></tr></tbody></table></div></div>
+  </div>
+  <div class='combo'><h4>Variation between datasets</h4><p class='muted'>"Overall" is the total, except in the rows that start with "Average", where it is the average over all data pooled together. The other columns treat each dataset as one observation.</p><div class='scroll'><table class='num-table'><thead><tr><th>Metric</th><th>Overall</th><th>Mean</th><th>Median</th><th>1st quartile</th><th>3rd quartile</th><th>Min</th><th>Max</th></tr></thead><tbody><tr><td>Final triples</td><td>35,916,015,171</td><td>665,111,392</td><td>3,253,022</td><td>221,177</td><td>64,095,022</td><td>1<small>medgen</small></td><td>17,795,603,394<small>uniprot</small></td></tr><tr><td>Final size</td><td>56.2TB</td><td>1.0TB</td><td>2.9GB</td><td>93.4MB</td><td>62.8GB</td><td>615.0B<small>medgen</small></td><td>25.1TB<small>wikidata</small></td></tr><tr><td>Documents</td><td>25,340,836,566</td><td>469,274,751</td><td>1,790,248</td><td>128,869</td><td>50,402,846</td><td>7<small>ligandbox</small></td><td>9,090,271,486<small>pubchem</small></td></tr><tr><td>Relation types (final triples)</td><td>18,642</td><td>349</td><td>6</td><td>3</td><td>16</td><td>1<small>clinvar</small></td><td>18,000<small>wikidata</small></td></tr><tr><td>Average attributes / document</td><td>2.7</td><td>5.2</td><td>2.4</td><td>2.0</td><td>4.3</td><td>1.0<small>medgen</small></td><td>87.3<small>gtdb</small></td></tr><tr><td>Average document length (chars)</td><td>281.6</td><td>448.3</td><td>253.3</td><td>184.1</td><td>433.8</td><td>103.1<small>jpostdb</small></td><td>6,031.7<small>gtdb</small></td></tr><tr><td>Entities (KGE)</td><td>14,879,100,636</td><td>275,538,901</td><td>1,766,493</td><td>128,379</td><td>34,077,584</td><td>2<small>medgen</small></td><td>4,333,809,184<small>uniprot</small></td></tr></tbody></table></div></div>
+  <div class="combo-grid">
+    <div class='combo'><h4>Number of datasets by final triple count</h4><svg class="viz-root chart" viewBox="0 0 480 270" width="100%" height="270" role="img" aria-label="bar chart"><g class="bar-row"><title>10⁰ to 10¹: 3</title><text x="102" y="19.0" text-anchor="end" class="bar-label">10⁰ to 10¹</text><rect x="110" y="6" width="90.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="206.0" y="19.0" class="bar-value">3</text></g><g class="bar-row"><title>10¹ to 10²: 1</title><text x="102" y="43.0" text-anchor="end" class="bar-label">10¹ to 10²</text><rect x="110" y="30" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="43.0" class="bar-value">1</text></g><g class="bar-row"><title>10² to 10³: 1</title><text x="102" y="67.0" text-anchor="end" class="bar-label">10² to 10³</text><rect x="110" y="54" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="67.0" class="bar-value">1</text></g><g class="bar-row"><title>10³ to 10⁴: 7</title><text x="102" y="91.0" text-anchor="end" class="bar-label">10³ to 10⁴</text><rect x="110" y="78" width="210.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="326.0" y="91.0" class="bar-value">7</text></g><g class="bar-row"><title>10⁴ to 10⁵: 1</title><text x="102" y="115.0" text-anchor="end" class="bar-label">10⁴ to 10⁵</text><rect x="110" y="102" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="115.0" class="bar-value">1</text></g><g class="bar-row"><title>10⁵ to 10⁶: 10</title><text x="102" y="139.0" text-anchor="end" class="bar-label">10⁵ to 10⁶</text><rect x="110" y="126" width="300.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="139.0" class="bar-value">10</text></g><g class="bar-row"><title>10⁶ to 10⁷: 10</title><text x="102" y="163.0" text-anchor="end" class="bar-label">10⁶ to 10⁷</text><rect x="110" y="150" width="300.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="163.0" class="bar-value">10</text></g><g class="bar-row"><title>10⁷ to 10⁸: 10</title><text x="102" y="187.0" text-anchor="end" class="bar-label">10⁷ to 10⁸</text><rect x="110" y="174" width="300.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="187.0" class="bar-value">10</text></g><g class="bar-row"><title>10⁸ to 10⁹: 5</title><text x="102" y="211.0" text-anchor="end" class="bar-label">10⁸ to 10⁹</text><rect x="110" y="198" width="150.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="266.0" y="211.0" class="bar-value">5</text></g><g class="bar-row"><title>10⁹ to 10¹⁰: 5</title><text x="102" y="235.0" text-anchor="end" class="bar-label">10⁹ to 10¹⁰</text><rect x="110" y="222" width="150.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="266.0" y="235.0" class="bar-value">5</text></g><g class="bar-row"><title>10¹⁰ to 10¹¹: 1</title><text x="102" y="259.0" text-anchor="end" class="bar-label">10¹⁰ to 10¹¹</text><rect x="110" y="246" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="259.0" class="bar-value">1</text></g></svg></div>
+    <div class='combo'><h4>Share of all final triples</h4><p class='muted'>The 3 largest datasets alone hold 76.4% of all triples, so totals and pooled averages mostly reflect those datasets.</p><svg class="viz-root chart" viewBox="0 0 480 222" width="100%" height="222" role="img" aria-label="bar chart"><g class="bar-row"><title>uniprot: 49.5%</title><text x="122" y="19.0" text-anchor="end" class="bar-label">uniprot</text><rect x="130" y="6" width="280.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="19.0" class="bar-value">49.5%</text></g><g class="bar-row"><title>pubchem: 13.9%</title><text x="122" y="43.0" text-anchor="end" class="bar-label">pubchem</text><rect x="130" y="30" width="78.8" height="18" rx="3" class="bar-fill bar-c1"/><text x="214.8" y="43.0" class="bar-value">13.9%</text></g><g class="bar-row"><title>ddbj: 12.9%</title><text x="122" y="67.0" text-anchor="end" class="bar-label">ddbj</text><rect x="130" y="54" width="72.9" height="18" rx="3" class="bar-fill bar-c1"/><text x="208.9" y="67.0" class="bar-value">12.9%</text></g><g class="bar-row"><title>wikidata: 9.7%</title><text x="122" y="91.0" text-anchor="end" class="bar-label">wikidata</text><rect x="130" y="78" width="54.9" height="18" rx="3" class="bar-fill bar-c1"/><text x="190.9" y="91.0" class="bar-value">9.7%</text></g><g class="bar-row"><title>pdb: 4.7%</title><text x="122" y="115.0" text-anchor="end" class="bar-label">pdb</text><rect x="130" y="102" width="26.8" height="18" rx="3" class="bar-fill bar-c1"/><text x="162.8" y="115.0" class="bar-value">4.7%</text></g><g class="bar-row"><title>kero: 4.4%</title><text x="122" y="139.0" text-anchor="end" class="bar-label">kero</text><rect x="130" y="126" width="25.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="161.0" y="139.0" class="bar-value">4.4%</text></g><g class="bar-row"><title>mbgd: 1.0%</title><text x="122" y="163.0" text-anchor="end" class="bar-label">mbgd</text><rect x="130" y="150" width="5.7" height="18" rx="3" class="bar-fill bar-c1"/><text x="141.7" y="163.0" class="bar-value">1.0%</text></g><g class="bar-row"><title>expressionatlas: 0.9%</title><text x="122" y="187.0" text-anchor="end" class="bar-label">expressionatlas</text><rect x="130" y="174" width="5.4" height="18" rx="3" class="bar-fill bar-c1"/><text x="141.4" y="187.0" class="bar-value">0.9%</text></g><g class="bar-row"><title>46 others: 2.8%</title><text x="122" y="211.0" text-anchor="end" class="bar-label">46 others</text><rect x="130" y="198" width="15.7" height="18" rx="3" class="bar-fill bar-c1"/><text x="151.7" y="211.0" class="bar-value">2.8%</text></g></svg></div>
+  </div>
+  <div class='combo'><h4>Document length distribution (all final triples)</h4><p class='muted'>Counts the length of the documents at both ends of every final triple, so a document counts once for each triple it appears in. 23 datasets were counted in full and 31 were estimated from a random sample of 35,324,746 rows in total. The overall average is 629 chars for doc1 (the estimate differs by -0.2%) and 859 chars for doc2 (+0.4%). The median falls in the 256–511-char bin for doc1 and the 128–255-char bin for doc2.</p><svg class="viz-root chart" viewBox="0 0 820 284" width="100%" height="284" role="img" aria-label="Share of final triples"><rect x="48" y="4" width="10" height="10" rx="2" class="bar-fill bar-c1"/><text x="63" y="13" class="bar-legend">doc1 (subject)</text><rect x="191" y="4" width="10" height="10" rx="2" class="bar-fill bar-c2"/><text x="206" y="13" class="bar-legend">doc2 (object)</text><text x="42" y="30" text-anchor="start" class="bar-legend">Share of final triples</text><line x1="48" x2="810" y1="240.0" y2="240.0" class="grid"/><text x="42" y="244.0" text-anchor="end" class="bar-value">0%</text><line x1="48" x2="810" y1="200.0" y2="200.0" class="grid"/><text x="42" y="204.0" text-anchor="end" class="bar-value">10%</text><line x1="48" x2="810" y1="160.0" y2="160.0" class="grid"/><text x="42" y="164.0" text-anchor="end" class="bar-value">20%</text><line x1="48" x2="810" y1="120.0" y2="120.0" class="grid"/><text x="42" y="124.0" text-anchor="end" class="bar-value">30%</text><line x1="48" x2="810" y1="80.0" y2="80.0" class="grid"/><text x="42" y="84.0" text-anchor="end" class="bar-value">40%</text><line x1="48" x2="810" y1="40.0" y2="40.0" class="grid"/><text x="42" y="44.0" text-anchor="end" class="bar-value">50%</text><g class="col"><title>64 to 127 chars: doc1 (subject) 20.7%, doc2 (object) 15.9%</title><rect x="48.0" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M54.0,240 v-78.9 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v78.9 z"/><path class="bar-fill bar-c2" d="M76.2,240 v-59.6 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v59.6 z"/><text x="75.2" y="256" text-anchor="middle" class="bar-value">64</text></g><g class="col"><title>128 to 255 chars: doc1 (subject) 22.5%, doc2 (object) 47.4%</title><rect x="102.4" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M108.4,240 v-85.9 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v85.9 z"/><path class="bar-fill bar-c2" d="M130.6,240 v-185.7 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v185.7 z"/><text x="129.6" y="256" text-anchor="middle" class="bar-value">128</text></g><g class="col"><title>256 to 511 chars: doc1 (subject) 30.9%, doc2 (object) 17.6%</title><rect x="156.9" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M162.9,240 v-119.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v119.4 z"/><path class="bar-fill bar-c2" d="M185.1,240 v-66.3 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v66.3 z"/><text x="184.1" y="256" text-anchor="middle" class="bar-value">256</text></g><g class="col"><title>512 to 1,023 chars: doc1 (subject) 6.8%, doc2 (object) 9.5%</title><rect x="211.3" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M217.3,240 v-23.0 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v23.0 z"/><path class="bar-fill bar-c2" d="M239.5,240 v-34.1 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v34.1 z"/><text x="238.5" y="256" text-anchor="middle" class="bar-value">512</text></g><g class="col"><title>1,024 to 2,047 chars: doc1 (subject) 8.2%, doc2 (object) 5.1%</title><rect x="265.7" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M271.7,240 v-29.0 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v29.0 z"/><path class="bar-fill bar-c2" d="M293.9,240 v-16.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v16.4 z"/><text x="292.9" y="256" text-anchor="middle" class="bar-value">1K</text></g><g class="col"><title>2,048 to 4,095 chars: doc1 (subject) 9.9%, doc2 (object) 2.1%</title><rect x="320.1" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M326.1,240 v-35.7 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v35.7 z"/><path class="bar-fill bar-c2" d="M348.4,240 v-4.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v4.4 z"/><text x="347.4" y="256" text-anchor="middle" class="bar-value">2K</text></g><g class="col"><title>4,096 to 8,191 chars: doc1 (subject) 1.0%, doc2 (object) 1.1%</title><rect x="374.6" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M380.6,240 v-0.0 q0,-3.8 3.8,-3.8 h12.5 q3.8,0 3.8,3.8 v0.0 z"/><path class="bar-fill bar-c2" d="M402.8,240 v-0.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v0.4 z"/><text x="401.8" y="256" text-anchor="middle" class="bar-value">4K</text></g><g class="col"><title>8,192 to 16,383 chars: doc1 (subject) &lt;0.1%, doc2 (object) 0.3%</title><rect x="429.0" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M457.2,240 v-0.0 q0,-1.4 1.4,-1.4 h17.4 q1.4,0 1.4,1.4 v0.0 z"/><text x="456.2" y="256" text-anchor="middle" class="bar-value">8K</text></g><g class="col"><title>16,384 to 32,767 chars: doc1 (subject) &lt;0.1%, doc2 (object) 0.4%</title><rect x="483.4" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M511.6,240 v-0.0 q0,-1.7 1.7,-1.7 h16.8 q1.7,0 1.7,1.7 v0.0 z"/><text x="510.6" y="256" text-anchor="middle" class="bar-value">16K</text></g><g class="col"><title>32,768 to 65,535 chars: doc1 (subject) &lt;0.1%, doc2 (object) 0.3%</title><rect x="537.9" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M566.1,240 v-0.0 q0,-1.2 1.2,-1.2 h17.8 q1.2,0 1.2,1.2 v0.0 z"/><text x="565.1" y="256" text-anchor="middle" class="bar-value">32K</text></g><g class="col"><title>65,536 to 131,071 chars: doc1 (subject) &lt;0.1%, doc2 (object) 0.2%</title><rect x="592.3" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M620.5,240 v-0.0 q0,-0.7 0.7,-0.7 h18.8 q0.7,0 0.7,0.7 v0.0 z"/><text x="619.5" y="256" text-anchor="middle" class="bar-value">64K</text></g><g class="col"><title>131,072 to 262,143 chars: doc1 (subject) &lt;0.1%, doc2 (object) &lt;0.1%</title><rect x="646.7" y="40" width="54.4" height="200" class="hit"/><text x="673.9" y="256" text-anchor="middle" class="bar-value">128K</text></g><g class="col"><title>262,144 to 524,287 chars: doc1 (subject) &lt;0.1%, doc2 (object) &lt;0.1%</title><rect x="701.1" y="40" width="54.4" height="200" class="hit"/><text x="728.4" y="256" text-anchor="middle" class="bar-value">256K</text></g><g class="col"><title>524,288 to 1,048,575 chars: doc1 (subject) 0.0%, doc2 (object) &lt;0.1%</title><rect x="755.6" y="40" width="54.4" height="200" class="hit"/><text x="782.8" y="256" text-anchor="middle" class="bar-value">512K</text></g><text x="429.0" y="276" text-anchor="middle" class="bar-legend">Document length (chars; lower bound of each bin, bins double in width)</text></svg><details><summary>Show the numbers as a table</summary><div class='scroll'><table class='num-table'><thead><tr><th>Length (chars)</th><th>doc1</th><th>doc1 share</th><th>doc2</th><th>doc2 share</th></tr></thead><tbody><tr><td>64–127</td><td>7,445,000,000</td><td>20.7%</td><td>5,712,000,000</td><td>15.9%</td></tr><tr><td>128–255</td><td>8,070,000,000</td><td>22.5%</td><td>17,030,000,000</td><td>47.4%</td></tr><tr><td>256–511</td><td>11,080,000,000</td><td>30.9%</td><td>6,310,000,000</td><td>17.6%</td></tr><tr><td>512–1,023</td><td>2,429,000,000</td><td>6.8%</td><td>3,425,000,000</td><td>9.5%</td></tr><tr><td>1,024–2,047</td><td>2,962,000,000</td><td>8.2%</td><td>1,834,000,000</td><td>5.1%</td></tr><tr><td>2,048–4,095</td><td>3,562,000,000</td><td>9.9%</td><td>753,900,000</td><td>2.1%</td></tr><tr><td>4,096–8,191</td><td>344,700,000</td><td>1.0%</td><td>397,700,000</td><td>1.1%</td></tr><tr><td>8,192–16,383</td><td>12,840,000</td><td>&lt;0.1%</td><td>125,700,000</td><td>0.3%</td></tr><tr><td>16,384–32,767</td><td>5,039,000</td><td>&lt;0.1%</td><td>155,300,000</td><td>0.4%</td></tr><tr><td>32,768–65,535</td><td>2,084,000</td><td>&lt;0.1%</td><td>106,800,000</td><td>0.3%</td></tr><tr><td>65,536–131,071</td><td>439,100</td><td>&lt;0.1%</td><td>62,000,000</td><td>0.2%</td></tr><tr><td>131,072–262,143</td><td>474,400</td><td>&lt;0.1%</td><td>3,890,000</td><td>&lt;0.1%</td></tr><tr><td>262,144–524,287</td><td>27,210</td><td>&lt;0.1%</td><td>55,180</td><td>&lt;0.1%</td></tr><tr><td>524,288–1,048,575</td><td>0</td><td>0.0%</td><td>5,352</td><td>&lt;0.1%</td></tr></tbody></table></div></details></div>
+  <div class='combo'><h4>Most frequent relations (edge types)</h4><p class='muted'>There are 18,642 relation types after merging. 18,558 of them occur in only one dataset, and wikidata alone has 18,000.</p><table class='rel-table'><thead><tr><th>#</th><th>Count</th><th>Share</th><th>Datasets</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>5,185,146,246</td><td>14.4%</td><td>19</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>3,141,510,028</td><td>8.7%</td><td>4</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr><tr><td>3</td><td>2,842,156,149</td><td>7.9%</td><td>5</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr><tr><td>4</td><td>2,801,479,034</td><td>7.8%</td><td>15</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>5</td><td>2,149,975,614</td><td>6.0%</td><td>1</td><td class='uri'>http://purl.uniprot.org/core/database</td></tr><tr><td>6</td><td>1,637,536,324</td><td>4.6%</td><td>2</td><td class='uri'>http://purl.org/spar/cito/isDiscussedBy</td></tr><tr><td>7</td><td>1,408,322,040</td><td>3.9%</td><td>1</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#of_datablock</td></tr><tr><td>8</td><td>1,332,240,577</td><td>3.7%</td><td>1</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</td></tr><tr><td>9</td><td>1,158,434,754</td><td>3.2%</td><td>2</td><td class='uri'>http://purl.uniprot.org/core/classifiedWith</td></tr><tr><td>10</td><td>1,040,630,152</td><td>2.9%</td><td>2</td><td class='uri'>http://purl.uniprot.org/core/annotation</td></tr><tr><td>11</td><td>917,426,868</td><td>2.6%</td><td>1</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</td></tr><tr><td>12</td><td>730,745,813</td><td>2.0%</td><td>2</td><td class='uri'>http://purl.obolibrary.org/obo/BFO_0000050</td></tr><tr><td>13</td><td>729,797,326</td><td>2.0%</td><td>3</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0002162</td></tr><tr><td>14</td><td>697,105,169</td><td>1.9%</td><td>2</td><td class='uri'>http://semanticscience.org/resource/SIO_000974</td></tr><tr><td>15</td><td>507,878,473</td><td>1.4%</td><td>1</td><td class='uri'>http://www.w3.org/ns/prov#wasDerivedFrom</td></tr><tr><td>16</td><td>383,826,476</td><td>1.1%</td><td>2</td><td class='uri'>http://biohackathon.org/resource/faldo#location</td></tr><tr><td>17</td><td>339,891,738</td><td>0.9%</td><td>2</td><td class='uri'>http://purl.org/dc/terms/source</td></tr><tr><td>18</td><td>311,680,086</td><td>0.9%</td><td>1</td><td class='uri'>http://www.wikidata.org/prop/direct/P2860</td></tr><tr><td>19</td><td>284,859,971</td><td>0.8%</td><td>1</td><td class='uri'>http://purl.uniprot.org/core/context</td></tr><tr><td>20</td><td>278,954,646</td><td>0.8%</td><td>1</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</td></tr></tbody></table></div><div class='combo'><h4>Relations shared by the most datasets</h4><table class='rel-table'><thead><tr><th>#</th><th>Count</th><th>Share</th><th>Datasets</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>5,185,146,246</td><td>14.4%</td><td>19</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>3,708,285</td><td>&lt;0.1%</td><td>18</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>3</td><td>2,801,479,034</td><td>7.8%</td><td>15</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>4</td><td>3,368</td><td>&lt;0.1%</td><td>14</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr><tr><td>5</td><td>2,429</td><td>&lt;0.1%</td><td>13</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr><tr><td>6</td><td>18,170</td><td>&lt;0.1%</td><td>11</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subPropertyOf</td></tr><tr><td>7</td><td>2,842,156,149</td><td>7.9%</td><td>5</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr><tr><td>8</td><td>53,714,256</td><td>0.1%</td><td>5</td><td class='uri'>http://purl.org/dc/terms/references</td></tr><tr><td>9</td><td>1,060</td><td>&lt;0.1%</td><td>5</td><td class='uri'>http://www.w3.org/2002/07/owl#inverseOf</td></tr><tr><td>10</td><td>3,141,510,028</td><td>8.7%</td><td>4</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr></tbody></table></div>
+  <div class='combo'><h4>KGE split totals</h4><p class='muted'>Datasets whose split total (random) does not match the final triple count: biomodels, pubchem.</p><div class='scroll'><table class='num-table'><thead><tr><th>Split</th><th>Datasets</th><th>Entities (not deduplicated)</th><th>train</th><th>valid</th><th>test</th></tr></thead><tbody><tr><td>random</td><td>54</td><td>14,879,100,636</td><td>30,494,690,735</td><td>2,641,736,065</td><td>2,695,859,044</td></tr><tr><td>random_clean</td><td>54</td><td>14,879,100,636</td><td>25,398,530,369</td><td>2,512,588,711</td><td>2,559,337,490</td></tr></tbody></table></div></div>
+  </section>
 
   <h2>Datasets</h2>
   <table class="index-table">
@@ -112,7 +148,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>16,593,980 rows</td><td>2.1GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,616,909 documents, 5.69 attributes/document on average</td><td>702.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,136,434 triples (both docs non-empty: 100.0%)</td><td>4.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>16,593,980 rows</td><td>2.1GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>16,593,980 rows / 122 relation types</td><td>2.1GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,616,909 documents, 5.69 attributes/document on average</td><td>702.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,136,434 triples (both docs non-empty: 100.0%)</td><td>4.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -135,7 +171,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>28,109,345 rows</td><td>4.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>4,428,540 documents, 2.42 attributes/document on average</td><td>1.4GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>6,570,182 triples (both docs non-empty: 100.0%)</td><td>58.4GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>28,109,345 rows</td><td>4.9GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>28,087,791 rows / 74 relation types</td><td>4.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>4,428,540 documents, 2.42 attributes/document on average</td><td>1.4GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>6,570,182 triples (both docs non-empty: 100.0%)</td><td>58.4GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -158,7 +194,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>270,301,282 rows</td><td>35.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>47,370,202 documents, 2.33 attributes/document on average</td><td>10.6GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>55,387,822 triples (both docs non-empty: 100.0%)</td><td>34.0GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>270,301,282 rows</td><td>35.9GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>270,301,282 rows / 170 relation types</td><td>35.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>47,370,202 documents, 2.33 attributes/document on average</td><td>10.6GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>55,387,822 triples (both docs non-empty: 100.0%)</td><td>34.0GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -181,7 +217,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>658,646,362 rows</td><td>100.8GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>36,600,446 documents, 13.98 attributes/document on average</td><td>44.0GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>72,760,304 triples (both docs non-empty: 100.0%)</td><td>119.9GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>658,646,362 rows</td><td>100.8GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>658,576,132 rows / 2,816 relation types</td><td>100.8GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>36,600,446 documents, 13.98 attributes/document on average</td><td>44.0GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>72,760,304 triples (both docs non-empty: 100.0%)</td><td>119.9GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -204,7 +240,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>10,798,737 rows</td><td>1.4GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>742,522 documents, 6.77 attributes/document on average</td><td>436.8MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,315,581 triples (both docs non-empty: 100.0%)</td><td>2.6GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>10,798,737 rows</td><td>1.4GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>10,798,737 rows / 36 relation types</td><td>1.4GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>742,522 documents, 6.77 attributes/document on average</td><td>436.8MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,315,581 triples (both docs non-empty: 100.0%)</td><td>2.6GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -227,7 +263,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>8,817,518 rows</td><td>1.2GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>224,549 documents, 13.15 attributes/document on average</td><td>297.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>509,310 triples (both docs non-empty: 100.0%)</td><td>1.0GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>8,817,518 rows</td><td>1.2GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>3,707,095 rows / 37 relation types</td><td>540.2MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>224,549 documents, 13.15 attributes/document on average</td><td>297.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>509,310 triples (both docs non-empty: 100.0%)</td><td>1.0GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -250,7 +286,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>740,286,192 rows</td><td>110.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>83,960,689 documents, 4.36 attributes/document on average</td><td>32.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>261,167,578 triples (both docs non-empty: 100.0%)</td><td>330.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>740,286,192 rows</td><td>110.6GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>740,286,033 rows / 152 relation types</td><td>110.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>83,960,689 documents, 4.36 attributes/document on average</td><td>32.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>261,167,578 triples (both docs non-empty: 100.0%)</td><td>330.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -273,7 +309,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>2,014,128,835 rows</td><td>229.7GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,063,484 documents, 14.18 attributes/document on average</td><td>4.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,595,245 triples (both docs non-empty: 100.0%)</td><td>7.4GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>2,014,128,835 rows</td><td>229.7GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>83,044,465 rows / 27 relation types</td><td>9.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,063,484 documents, 14.18 attributes/document on average</td><td>4.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,595,245 triples (both docs non-empty: 100.0%)</td><td>7.4GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -296,7 +332,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>15,912 rows</td><td>2.2MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>4,464 documents, 2.56 attributes/document on average</td><td>1.3MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>2,184 triples (both docs non-empty: 100.0%)</td><td>1.4MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>15,912 rows</td><td>2.2MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>15,912 rows / 20 relation types</td><td>2.2MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>4,464 documents, 2.56 attributes/document on average</td><td>1.3MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>2,184 triples (both docs non-empty: 100.0%)</td><td>1.4MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -319,7 +355,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>698,613,731 rows</td><td>114.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>132,944,558 documents, 2.19 attributes/document on average</td><td>34.9GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>21,675,235 triples (both docs non-empty: 100.0%)</td><td>10.9GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>698,613,731 rows</td><td>114.0GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>698,613,731 rows / 31 relation types</td><td>114.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>132,944,558 documents, 2.19 attributes/document on average</td><td>34.9GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>21,675,235 triples (both docs non-empty: 100.0%)</td><td>10.9GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -342,7 +378,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>3,895,883 rows</td><td>559.8MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>749,892 documents, 2.80 attributes/document on average</td><td>218.1MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>599,484 triples (both docs non-empty: 100.0%)</td><td>402.1MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>3,895,883 rows</td><td>559.8MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>3,895,883 rows / 20 relation types</td><td>559.8MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>749,892 documents, 2.80 attributes/document on average</td><td>218.1MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>599,484 triples (both docs non-empty: 100.0%)</td><td>402.1MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -365,7 +401,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>45,532,222,373 rows</td><td>7.0TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,470,960,051 documents, 3.66 attributes/document on average</td><td>2.1TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>4,632,608,650 triples (both docs non-empty: 100.0%)</td><td>4.9TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>45,532,222,373 rows</td><td>7.0TB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>45,532,222,373 rows / 151 relation types</td><td>7.0TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,470,960,051 documents, 3.66 attributes/document on average</td><td>2.1TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>4,632,608,650 triples (both docs non-empty: 100.0%)</td><td>4.9TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -388,7 +424,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>26,152,683 rows</td><td>3.8GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,323,512 documents, 1.47 attributes/document on average</td><td>481.9MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>7,348,164 triples (both docs non-empty: 100.0%)</td><td>3.6GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>26,152,683 rows</td><td>3.8GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>13,950,411 rows / 15 relation types</td><td>2.2GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,323,512 documents, 1.47 attributes/document on average</td><td>481.9MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>7,348,164 triples (both docs non-empty: 100.0%)</td><td>3.6GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -411,7 +447,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>685,755,600 rows</td><td>136.8GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>117,772,401 documents, 2.10 attributes/document on average</td><td>37.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>340,717,311 triples (both docs non-empty: 100.0%)</td><td>205.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>685,755,600 rows</td><td>136.8GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>685,755,491 rows / 37 relation types</td><td>136.8GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>117,772,401 documents, 2.10 attributes/document on average</td><td>37.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>340,717,311 triples (both docs non-empty: 100.0%)</td><td>205.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -434,7 +470,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>54 rows</td><td>7.4KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>14 documents, 2.43 attributes/document on average</td><td>3.6KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5 triples (both docs non-empty: 100.0%)</td><td>2.8KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>54 rows</td><td>7.4KB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>54 rows / 17 relation types</td><td>7.4KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>14 documents, 2.43 attributes/document on average</td><td>3.6KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5 triples (both docs non-empty: 100.0%)</td><td>2.8KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -457,7 +493,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>13,915 rows</td><td>2.4MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,084 documents, 3.46 attributes/document on average</td><td>577.3KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>4,873 triples (both docs non-empty: 100.0%)</td><td>5.7MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>13,915 rows</td><td>2.4MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>13,882 rows / 432 relation types</td><td>2.4MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,084 documents, 3.46 attributes/document on average</td><td>577.3KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>4,873 triples (both docs non-empty: 100.0%)</td><td>5.7MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -480,7 +516,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>16,048 rows</td><td>2.4MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,201 documents, 1.37 attributes/document on average</td><td>1.2MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,576 triples (both docs non-empty: 100.0%)</td><td>2.1MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>16,048 rows</td><td>2.4MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>16,048 rows / 28 relation types</td><td>2.4MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,201 documents, 1.37 attributes/document on average</td><td>1.2MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,576 triples (both docs non-empty: 100.0%)</td><td>2.1MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -503,7 +539,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>202,899,388 rows</td><td>31.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>20,475,984 documents, 2.22 attributes/document on average</td><td>5.7GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>14,658,156 triples (both docs non-empty: 100.0%)</td><td>13.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>202,899,388 rows</td><td>31.0GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>173,060,167 rows / 439 relation types</td><td>27.3GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>20,475,984 documents, 2.22 attributes/document on average</td><td>5.7GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>14,658,156 triples (both docs non-empty: 100.0%)</td><td>13.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -526,7 +562,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,792,124 rows</td><td>326.7MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>373,050 documents, 1.00 attributes/document on average</td><td>96.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>673,033 triples (both docs non-empty: 100.0%)</td><td>300.6MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,792,124 rows</td><td>326.7MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>1,792,124 rows / 30 relation types</td><td>326.7MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>373,050 documents, 1.00 attributes/document on average</td><td>96.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>673,033 triples (both docs non-empty: 100.0%)</td><td>300.6MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -549,7 +585,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>48,602,271 rows</td><td>5.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>516,030 documents, 87.28 attributes/document on average</td><td>2.9GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>516,024 triples (both docs non-empty: 100.0%)</td><td>3.1GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>48,602,271 rows</td><td>5.9GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>48,602,271 rows / 116 relation types</td><td>5.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>516,030 documents, 87.28 attributes/document on average</td><td>2.9GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>516,024 triples (both docs non-empty: 100.0%)</td><td>3.1GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -572,7 +608,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>47,093,595 rows</td><td>5.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,452,178 documents, 3.41 attributes/document on average</td><td>531.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,876,940 triples (both docs non-empty: 100.0%)</td><td>2.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>47,093,595 rows</td><td>5.6GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>13,589,362 rows / 29 relation types</td><td>2.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,452,178 documents, 3.41 attributes/document on average</td><td>531.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,876,940 triples (both docs non-empty: 100.0%)</td><td>2.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -595,7 +631,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,350,555 rows</td><td>152.0MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>362,755 documents, 1.66 attributes/document on average</td><td>57.9MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>337,215 triples (both docs non-empty: 100.0%)</td><td>213.2MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,350,555 rows</td><td>152.0MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>1,350,555 rows / 9 relation types</td><td>152.0MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>362,755 documents, 1.66 attributes/document on average</td><td>57.9MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>337,215 triples (both docs non-empty: 100.0%)</td><td>213.2MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -618,7 +654,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,553,120 rows</td><td>191.5MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>319,471 documents, 1.14 attributes/document on average</td><td>43.8MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>319,470 triples (both docs non-empty: 100.0%)</td><td>119.5MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,553,120 rows</td><td>191.5MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>1,553,120 rows / 9 relation types</td><td>191.5MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>319,471 documents, 1.14 attributes/document on average</td><td>43.8MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>319,470 triples (both docs non-empty: 100.0%)</td><td>119.5MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -641,7 +677,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>577,082,774 rows</td><td>66.5GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>51,413,727 documents, 8.40 attributes/document on average</td><td>29.0GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>93,499,632 triples (both docs non-empty: 100.0%)</td><td>106.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>577,082,774 rows</td><td>66.5GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>577,082,774 rows / 66 relation types</td><td>66.5GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>51,413,727 documents, 8.40 attributes/document on average</td><td>29.0GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>93,499,632 triples (both docs non-empty: 100.0%)</td><td>106.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -664,7 +700,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>575,572,488 rows</td><td>72.4GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>24,635,411 documents, 1.07 attributes/document on average</td><td>3.4GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>66,997,422 triples (both docs non-empty: 100.0%)</td><td>26.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>575,572,488 rows</td><td>72.4GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>100,308,074 rows / 46 relation types</td><td>13.5GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>24,635,411 documents, 1.07 attributes/document on average</td><td>3.4GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>66,997,422 triples (both docs non-empty: 100.0%)</td><td>26.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -687,7 +723,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>10,236,355,450 rows</td><td>1.8TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>773,557,733 documents, 2.87 attributes/document on average</td><td>245.9GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,586,218,386 triples (both docs non-empty: 100.0%)</td><td>1.1TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>10,236,355,450 rows</td><td>1.8TB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>10,236,355,450 rows / 56 relation types</td><td>1.8TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>773,557,733 documents, 2.87 attributes/document on average</td><td>245.9GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,586,218,386 triples (both docs non-empty: 100.0%)</td><td>1.1TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -710,7 +746,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>3,489,772 rows</td><td>550.9MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>542,024 documents, 2.39 attributes/document on average</td><td>167.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>484,109 triples (both docs non-empty: 100.0%)</td><td>317.1MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>3,489,772 rows</td><td>550.9MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>3,489,772 rows / 19 relation types</td><td>550.9MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>542,024 documents, 2.39 attributes/document on average</td><td>167.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>484,109 triples (both docs non-empty: 100.0%)</td><td>317.1MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -733,7 +769,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>24 rows</td><td>4.3KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>7 documents, 1.14 attributes/document on average</td><td>1.7KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3 triples (both docs non-empty: 100.0%)</td><td>1.9KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>24 rows</td><td>4.3KB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>24 rows / 7 relation types</td><td>4.3KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>7 documents, 1.14 attributes/document on average</td><td>1.7KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3 triples (both docs non-empty: 100.0%)</td><td>1.9KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -756,7 +792,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,609,017,926 rows</td><td>253.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>208,234,848 documents, 2.06 attributes/document on average</td><td>50.8GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>365,137,606 triples (both docs non-empty: 100.0%)</td><td>262.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,609,017,926 rows</td><td>253.9GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>1,609,017,926 rows / 72 relation types</td><td>253.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>208,234,848 documents, 2.06 attributes/document on average</td><td>50.8GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>365,137,606 triples (both docs non-empty: 100.0%)</td><td>262.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -779,7 +815,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>122,816,108 rows</td><td>14.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>125,007 documents, 1.00 attributes/document on average</td><td>19.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1 triples (both docs non-empty: 100.0%)</td><td>615.0B</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>122,816,108 rows</td><td>14.6GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>95,904,479 rows / 9 relation types</td><td>11.7GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>125,007 documents, 1.00 attributes/document on average</td><td>19.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1 triples (both docs non-empty: 100.0%)</td><td>615.0B</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -802,7 +838,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,772,251 rows</td><td>219.9MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>254,791 documents, 4.22 attributes/document on average</td><td>80.9MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>429,625 triples (both docs non-empty: 100.0%)</td><td>436.5MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,772,251 rows</td><td>219.9MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>1,772,251 rows / 72 relation types</td><td>219.9MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>254,791 documents, 4.22 attributes/document on average</td><td>80.9MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>429,625 triples (both docs non-empty: 100.0%)</td><td>436.5MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -825,7 +861,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>31,358,769 rows</td><td>4.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,288,963 documents, 3.41 attributes/document on average</td><td>710.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>10,157,878 triples (both docs non-empty: 100.0%)</td><td>5.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>31,358,769 rows</td><td>4.0GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>31,358,769 rows / 68 relation types</td><td>4.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,288,963 documents, 3.41 attributes/document on average</td><td>710.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>10,157,878 triples (both docs non-empty: 100.0%)</td><td>5.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -848,7 +884,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>36,931 rows</td><td>5.7MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,780 documents, 7.38 attributes/document on average</td><td>2.5MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,622 triples (both docs non-empty: 100.0%)</td><td>6.6MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>36,931 rows</td><td>5.7MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>36,931 rows / 19 relation types</td><td>5.7MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,780 documents, 7.38 attributes/document on average</td><td>2.5MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,622 triples (both docs non-empty: 100.0%)</td><td>6.6MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -871,7 +907,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>563,764,877 rows</td><td>65.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>57,768,665 documents, 7.01 attributes/document on average</td><td>28.6GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>26,822,006 triples (both docs non-empty: 100.0%)</td><td>48.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>563,764,877 rows</td><td>65.9GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>563,764,877 rows / 19 relation types</td><td>65.9GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>57,768,665 documents, 7.01 attributes/document on average</td><td>28.6GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>26,822,006 triples (both docs non-empty: 100.0%)</td><td>48.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -894,7 +930,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>298,762,865 rows</td><td>53.3GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>42,421,324 documents, 3.87 attributes/document on average</td><td>27.8GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>49,073,906 triples (both docs non-empty: 100.0%)</td><td>64.3GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>298,762,865 rows</td><td>53.3GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>249,043,581 rows / 29 relation types</td><td>46.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>42,421,324 documents, 3.87 attributes/document on average</td><td>27.8GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>49,073,906 triples (both docs non-empty: 100.0%)</td><td>64.3GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -917,7 +953,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>431,371,625 rows</td><td>54.7GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>137,724,483 documents, 1.51 attributes/document on average</td><td>24.2GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>113,471,445 triples (both docs non-empty: 100.0%)</td><td>87.3GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>431,371,625 rows</td><td>54.7GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>431,371,625 rows / 40 relation types</td><td>54.7GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>137,724,483 documents, 1.51 attributes/document on average</td><td>24.2GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>113,471,445 triples (both docs non-empty: 100.0%)</td><td>87.3GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -940,7 +976,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,982,812 rows</td><td>282.9MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>140,454 documents, 2.30 attributes/document on average</td><td>33.3MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>188,413 triples (both docs non-empty: 100.0%)</td><td>84.7MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,982,812 rows</td><td>282.9MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>1,982,812 rows / 33 relation types</td><td>282.9MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>140,454 documents, 2.30 attributes/document on average</td><td>33.3MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>188,413 triples (both docs non-empty: 100.0%)</td><td>84.7MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -963,7 +999,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>40,424 rows</td><td>6.7MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,380 documents, 1.96 attributes/document on average</td><td>1.5MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5,140 triples (both docs non-empty: 100.0%)</td><td>3.6MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>40,424 rows</td><td>6.7MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>40,235 rows / 35 relation types</td><td>6.7MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,380 documents, 1.96 attributes/document on average</td><td>1.5MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5,140 triples (both docs non-empty: 100.0%)</td><td>3.6MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -986,7 +1022,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>7,601 rows</td><td>1006.8KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,272 documents, 1.35 attributes/document on average</td><td>401.7KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>2,267 triples (both docs non-empty: 100.0%)</td><td>1.7MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>7,601 rows</td><td>1006.8KB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>7,601 rows / 7 relation types</td><td>1006.8KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,272 documents, 1.35 attributes/document on average</td><td>401.7KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>2,267 triples (both docs non-empty: 100.0%)</td><td>1.7MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1009,7 +1045,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>22,642,775,052 rows</td><td>3.5TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,425,472,688 documents, 9.48 attributes/document on average</td><td>1.3TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,700,496,339 triples (both docs non-empty: 100.0%)</td><td>2.3TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>22,642,775,052 rows</td><td>3.5TB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>20,565,896,504 rows / 4,029 relation types</td><td>3.2TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,425,472,688 documents, 9.48 attributes/document on average</td><td>1.3TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,700,496,339 triples (both docs non-empty: 100.0%)</td><td>2.3TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1032,7 +1068,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>13,651,958 rows</td><td>2.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,963,587 documents, 2.49 attributes/document on average</td><td>544.1MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,369,609 triples (both docs non-empty: 100.0%)</td><td>2.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>13,651,958 rows</td><td>2.0GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>13,651,958 rows / 23 relation types</td><td>2.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,963,587 documents, 2.49 attributes/document on average</td><td>544.1MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,369,609 triples (both docs non-empty: 100.0%)</td><td>2.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1055,7 +1091,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>5,448 rows</td><td>983.1KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,330 documents, 1.65 attributes/document on average</td><td>377.7KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,461 triples (both docs non-empty: 100.0%)</td><td>908.3KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>5,448 rows</td><td>983.1KB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>5,448 rows / 18 relation types</td><td>983.1KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,330 documents, 1.65 attributes/document on average</td><td>377.7KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,461 triples (both docs non-empty: 100.0%)</td><td>908.3KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1078,7 +1114,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>29,211,634 rows</td><td>4.8GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,040,501 documents, 2.60 attributes/document on average</td><td>806.3MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,044,747 triples (both docs non-empty: 100.0%)</td><td>2.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>29,211,634 rows</td><td>4.8GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>29,211,634 rows / 20 relation types</td><td>4.8GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>2,040,501 documents, 2.60 attributes/document on average</td><td>806.3MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,044,747 triples (both docs non-empty: 100.0%)</td><td>2.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1101,7 +1137,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>13,190,186 rows</td><td>1.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>111,610 documents, 1.10 attributes/document on average</td><td>17.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>52,509 triples (both docs non-empty: 100.0%)</td><td>20.4MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>13,190,186 rows</td><td>1.6GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>13,190,186 rows / 11 relation types</td><td>1.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>111,610 documents, 1.10 attributes/document on average</td><td>17.4MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>52,509 triples (both docs non-empty: 100.0%)</td><td>20.4MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1124,7 +1160,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>25,390,124,784 rows</td><td>4.1TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>9,090,271,486 documents, 1.01 attributes/document on average</td><td>1.8TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5,008,482,850 triples (both docs non-empty: 100.0%)</td><td>10.1TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>25,390,124,784 rows</td><td>4.1TB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>25,390,124,784 rows / 155 relation types</td><td>4.1TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>9,090,271,486 documents, 1.01 attributes/document on average</td><td>1.8TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5,008,482,850 triples (both docs non-empty: 100.0%)</td><td>10.1TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1147,7 +1183,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>102 rows</td><td>15.9KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>22 documents, 2.32 attributes/document on average</td><td>7.6KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>18 triples (both docs non-empty: 100.0%)</td><td>12.4KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>102 rows</td><td>15.9KB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>102 rows / 18 relation types</td><td>15.9KB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>22 documents, 2.32 attributes/document on average</td><td>7.6KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>18 triples (both docs non-empty: 100.0%)</td><td>12.4KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1170,7 +1206,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>21,317,160 rows</td><td>3.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>3,137,045 documents, 3.53 attributes/document on average</td><td>1.4GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5,176,193 triples (both docs non-empty: 100.0%)</td><td>5.8GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>21,317,160 rows</td><td>3.6GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>21,317,160 rows / 47 relation types</td><td>3.6GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>3,137,045 documents, 3.53 attributes/document on average</td><td>1.4GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>5,176,193 triples (both docs non-empty: 100.0%)</td><td>5.8GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1193,7 +1229,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>92,382,805 rows</td><td>11.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>15,396,911 documents, 2.00 attributes/document on average</td><td>2.8GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>15,433,164 triples (both docs non-empty: 100.0%)</td><td>5.6GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>92,382,805 rows</td><td>11.0GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>92,382,805 rows / 29 relation types</td><td>11.0GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>15,396,911 documents, 2.00 attributes/document on average</td><td>2.8GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>15,433,164 triples (both docs non-empty: 100.0%)</td><td>5.6GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1216,7 +1252,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,962,186 rows</td><td>242.6MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>124,540 documents, 5.14 attributes/document on average</td><td>61.0MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>378,136 triples (both docs non-empty: 100.0%)</td><td>342.2MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>1,962,186 rows</td><td>242.6MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>1,962,186 rows / 67 relation types</td><td>242.6MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>124,540 documents, 5.14 attributes/document on average</td><td>61.0MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>378,136 triples (both docs non-empty: 100.0%)</td><td>342.2MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1239,7 +1275,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>7,565 rows</td><td>1.2MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>445 documents, 5.57 attributes/document on average</td><td>273.8KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>424 triples (both docs non-empty: 100.0%)</td><td>373.2KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>7,565 rows</td><td>1.2MB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>7,565 rows / 20 relation types</td><td>1.2MB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>445 documents, 5.57 attributes/document on average</td><td>273.8KB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>424 triples (both docs non-empty: 100.0%)</td><td>373.2KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1262,7 +1298,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>10,843,294,176 rows</td><td>1.4TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>134,447,813 documents, 2.00 attributes/document on average</td><td>33.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>153,731,587 triples (both docs non-empty: 100.0%)</td><td>79.1GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>10,843,294,176 rows</td><td>1.4TB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>10,843,294,176 rows / 143 relation types</td><td>1.4TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>134,447,813 documents, 2.00 attributes/document on average</td><td>33.5GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>153,731,587 triples (both docs non-empty: 100.0%)</td><td>79.1GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1285,7 +1321,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>68,523,660,393 rows</td><td>10.5TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,922,327,581 documents, 1.98 attributes/document on average</td><td>1.5TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>17,795,603,394 triples (both docs non-empty: 100.0%)</td><td>11.4TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>68,523,660,393 rows</td><td>10.5TB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>68,523,633,663 rows / 220 relation types</td><td>10.5TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>5,922,327,581 documents, 1.98 attributes/document on average</td><td>1.5TB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>17,795,603,394 triples (both docs non-empty: 100.0%)</td><td>11.4TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1308,7 +1344,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>20,943,011,009 rows</td><td>3.0TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,517,557,077 documents, 5.88 attributes/document on average</td><td>744.3GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,488,818,923 triples (both docs non-empty: 100.0%)</td><td>25.1TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>20,943,011,009 rows</td><td>3.0TB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>20,941,245,779 rows / 59,830 relation types</td><td>3.0TB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>1,517,557,077 documents, 5.88 attributes/document on average</td><td>744.3GB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>3,488,818,923 triples (both docs non-empty: 100.0%)</td><td>25.1TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>
@@ -1331,7 +1367,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>Output of each pipeline stage</h4>
-          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>6,647,624 rows</td><td>1.1GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>598,075 documents, 2.33 attributes/document on average</td><td>160.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,151,580 triples (both docs non-empty: 100.0%)</td><td>661.4MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>Stage</th><th>Contents</th><th>Size</th></tr></thead><tbody><tr><td>01: TSV extraction (data01)</td><td>6,647,624 rows</td><td>1.1GB</td></tr><tr><td>02: Graph/literal split (data02)</td><td>6,647,624 rows / 56 relation types</td><td>1.1GB</td></tr><tr><td>03: Document aggregation (data02 *.doc.tsv)</td><td>598,075 documents, 2.33 attributes/document on average</td><td>160.6MB</td></tr><tr><td>04: Final tagged triples (data03, final output)</td><td>1,151,580 triples (both docs non-empty: 100.0%)</td><td>661.4MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE split statistics</h4>

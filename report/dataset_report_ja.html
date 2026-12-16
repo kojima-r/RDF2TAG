@@ -64,6 +64,24 @@
   a { color: var(--accent); }
   code { background: var(--surface); border: 1px solid var(--border); border-radius: 4px; padding: 1px 5px; }
   
+  .kpis { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 10px; margin: 14px 0; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px; }
+  .kpi-k { color: var(--text2); font-size: 12px; }
+  .kpi-v { font-size: 24px; font-weight: 600; line-height: 1.35; }
+  .kpi-n { color: var(--muted); font-size: 11px; }
+  .combo p.muted { margin: 4px 0 10px; }
+  .scroll { overflow-x: auto; }
+  table.num-table th, table.num-table td { padding: 6px 0 6px 12px; border-bottom: 1px solid var(--border);
+    text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  table.num-table th:first-child, table.num-table td:first-child { text-align: left; padding-left: 0; }
+  table.num-table small { display: block; color: var(--muted); font-size: 11px; }
+  .combo details { margin-top: 8px; font-size: 12.5px; }
+  .combo summary { cursor: pointer; color: var(--accent); }
+
+  
+.viz-root .grid { stroke: var(--border); stroke-width: 1; }
+.viz-root .hit { fill: transparent; }
+.viz-root .col:hover .hit { fill: var(--border); fill-opacity: 0.45; }
 .viz-root text { font: 11.5px system-ui, -apple-system, "Segoe UI", sans-serif; }
 .bar-label { fill: var(--text2); }
 .bar-value { fill: var(--text2); font-variant-numeric: tabular-nums; }
@@ -87,8 +105,26 @@
     本レポートはデータサイエンティスト向けに、各データセットの中間処理結果と最終出力を一覧化したものです。
     KGEベンチマークの精度指標(MRR/Hits@k)は <a href="../benchmark_full/report_ja.html">KGE ベンチマークレポート</a>
     を参照してください。<br>
-    生成日時: 2026-12-16 10:32:10
+    生成日時: 2026-12-16 13:14:41
   </div>
+
+  <section id="overall">
+  <h2>全データセットの統合統計</h2>
+  <p class='muted'>最終トリプルが1件以上ある 54 データセットを合算した値です。データセット間の重複は除いていません（同じトリプルやドキュメントが複数のデータセットにあれば、その数だけ数えます）。関係種別だけは URI で名寄せしています。</p>
+  <div class="kpis"><div class='kpi'><div class='kpi-k'>データセット</div><div class='kpi-v'>54</div></div><div class='kpi'><div class='kpi-k'>最終トリプル</div><div class='kpi-v'>359億</div><div class='kpi-n'>35,916,015,171</div></div><div class='kpi'><div class='kpi-k'>最終サイズ</div><div class='kpi-v'>56.2TB</div></div><div class='kpi'><div class='kpi-k'>ドキュメント</div><div class='kpi-v'>253億</div><div class='kpi-n'>25,340,836,566</div></div><div class='kpi'><div class='kpi-k'>属性（relation/value の組）</div><div class='kpi-v'>693億</div><div class='kpi-n'>69,282,566,647</div></div><div class='kpi'><div class='kpi-k'>関係種別（名寄せ後）</div><div class='kpi-v'>18,642</div></div><div class='kpi'><div class='kpi-k'>元の RDF トリプル</div><div class='kpi-v'>2,140億</div><div class='kpi-n'>213,972,334,282</div></div></div>
+  <div class="combo-grid">
+    <div class='combo'><h4>パイプライン各段階の合計</h4><p class='muted'>段階02は、空白ノード（BLANK）を含む行を除外します。段階03は、入力ファイルごとに、同じ主語の属性を1つのドキュメントにまとめます（複数のファイルに現れる主語は、その数だけ数えます）。</p><p class='muted'>⚠ 処理漏れの可能性: pdb（2,076,790,079 行不足、9.2%）。段階02の行数が、段階01の行数から空白ノードの行を除いた数より少なくなっています。この分だけ、段階02以降の値は実際より小さくなっています。</p><div class='scroll'><table class='num-table'><thead><tr><th>段階</th><th>件数</th><th>サイズ</th><th>ファイル数</th></tr></thead><tbody><tr><td>01: TSV抽出</td><td>213,972,334,282 行</td><td>32.6TB</td><td>698,661</td></tr><tr><td>02: graph/literal分割</td><td>209,329,935,654 行</td><td>32.0TB</td><td>1,397,322</td></tr><tr><td>03: ドキュメント集約</td><td>25,340,836,566 ドキュメント</td><td>8.0TB</td><td>698,661</td></tr><tr><td>04: 最終タグ付きトリプル</td><td>35,916,015,171 トリプル</td><td>56.2TB</td><td>599</td></tr></tbody></table></div></div>
+    <div class='combo'><h4>元の RDF トリプルの型の内訳（主語-目的語）</h4><div class='scroll'><table class='num-table'><thead><tr><th>型</th><th>件数</th><th>割合</th></tr></thead><tbody><tr><td>URI-URI</td><td>140,412,827,406</td><td>65.6%</td></tr><tr><td>URI-LITERAL</td><td>70,993,898,327</td><td>33.2%</td></tr><tr><td>BLANK-LITERAL</td><td>1,226,822,141</td><td>0.6%</td></tr><tr><td>BLANK-URI</td><td>807,828,572</td><td>0.4%</td></tr><tr><td>BLANK-BLANK</td><td>375,420,402</td><td>0.2%</td></tr><tr><td>URI-BLANK</td><td>155,537,434</td><td>0.1%</td></tr></tbody></table></div></div>
+  </div>
+  <div class='combo'><h4>データセット間のばらつき</h4><p class='muted'>「全体」は合計です。「平均」と付く行だけは、全データを1つにまとめたときの平均です。残りの列は、各データセットを1件として数えた統計量です。</p><div class='scroll'><table class='num-table'><thead><tr><th>指標</th><th>全体</th><th>平均</th><th>中央値</th><th>第1四分位</th><th>第3四分位</th><th>最小</th><th>最大</th></tr></thead><tbody><tr><td>最終トリプル数</td><td>35,916,015,171</td><td>665,111,392</td><td>3,253,022</td><td>221,177</td><td>64,095,022</td><td>1<small>medgen</small></td><td>17,795,603,394<small>uniprot</small></td></tr><tr><td>最終サイズ</td><td>56.2TB</td><td>1.0TB</td><td>2.9GB</td><td>93.4MB</td><td>62.8GB</td><td>615.0B<small>medgen</small></td><td>25.1TB<small>wikidata</small></td></tr><tr><td>ドキュメント数</td><td>25,340,836,566</td><td>469,274,751</td><td>1,790,248</td><td>128,869</td><td>50,402,846</td><td>7<small>ligandbox</small></td><td>9,090,271,486<small>pubchem</small></td></tr><tr><td>関係種別数（最終トリプル）</td><td>18,642</td><td>349</td><td>6</td><td>3</td><td>16</td><td>1<small>clinvar</small></td><td>18,000<small>wikidata</small></td></tr><tr><td>平均属性数 / ドキュメント</td><td>2.7</td><td>5.2</td><td>2.4</td><td>2.0</td><td>4.3</td><td>1.0<small>medgen</small></td><td>87.3<small>gtdb</small></td></tr><tr><td>平均ドキュメント長（文字）</td><td>281.6</td><td>448.3</td><td>253.3</td><td>184.1</td><td>433.8</td><td>103.1<small>jpostdb</small></td><td>6,031.7<small>gtdb</small></td></tr><tr><td>エンティティ数（KGE用）</td><td>14,879,100,636</td><td>275,538,901</td><td>1,766,493</td><td>128,379</td><td>34,077,584</td><td>2<small>medgen</small></td><td>4,333,809,184<small>uniprot</small></td></tr></tbody></table></div></div>
+  <div class="combo-grid">
+    <div class='combo'><h4>最終トリプル数の規模別データセット数</h4><svg class="viz-root chart" viewBox="0 0 480 270" width="100%" height="270" role="img" aria-label="bar chart"><g class="bar-row"><title>10⁰〜10¹: 3件</title><text x="102" y="19.0" text-anchor="end" class="bar-label">10⁰〜10¹</text><rect x="110" y="6" width="90.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="206.0" y="19.0" class="bar-value">3件</text></g><g class="bar-row"><title>10¹〜10²: 1件</title><text x="102" y="43.0" text-anchor="end" class="bar-label">10¹〜10²</text><rect x="110" y="30" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="43.0" class="bar-value">1件</text></g><g class="bar-row"><title>10²〜10³: 1件</title><text x="102" y="67.0" text-anchor="end" class="bar-label">10²〜10³</text><rect x="110" y="54" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="67.0" class="bar-value">1件</text></g><g class="bar-row"><title>10³〜10⁴: 7件</title><text x="102" y="91.0" text-anchor="end" class="bar-label">10³〜10⁴</text><rect x="110" y="78" width="210.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="326.0" y="91.0" class="bar-value">7件</text></g><g class="bar-row"><title>10⁴〜10⁵: 1件</title><text x="102" y="115.0" text-anchor="end" class="bar-label">10⁴〜10⁵</text><rect x="110" y="102" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="115.0" class="bar-value">1件</text></g><g class="bar-row"><title>10⁵〜10⁶: 10件</title><text x="102" y="139.0" text-anchor="end" class="bar-label">10⁵〜10⁶</text><rect x="110" y="126" width="300.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="139.0" class="bar-value">10件</text></g><g class="bar-row"><title>10⁶〜10⁷: 10件</title><text x="102" y="163.0" text-anchor="end" class="bar-label">10⁶〜10⁷</text><rect x="110" y="150" width="300.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="163.0" class="bar-value">10件</text></g><g class="bar-row"><title>10⁷〜10⁸: 10件</title><text x="102" y="187.0" text-anchor="end" class="bar-label">10⁷〜10⁸</text><rect x="110" y="174" width="300.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="187.0" class="bar-value">10件</text></g><g class="bar-row"><title>10⁸〜10⁹: 5件</title><text x="102" y="211.0" text-anchor="end" class="bar-label">10⁸〜10⁹</text><rect x="110" y="198" width="150.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="266.0" y="211.0" class="bar-value">5件</text></g><g class="bar-row"><title>10⁹〜10¹⁰: 5件</title><text x="102" y="235.0" text-anchor="end" class="bar-label">10⁹〜10¹⁰</text><rect x="110" y="222" width="150.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="266.0" y="235.0" class="bar-value">5件</text></g><g class="bar-row"><title>10¹⁰〜10¹¹: 1件</title><text x="102" y="259.0" text-anchor="end" class="bar-label">10¹⁰〜10¹¹</text><rect x="110" y="246" width="30.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="146.0" y="259.0" class="bar-value">1件</text></g></svg></div>
+    <div class='combo'><h4>最終トリプル数に占める割合</h4><p class='muted'>上位3データセットだけで全体の 76.4% を占めます。合計や全体平均は、主にこれらのデータセットの性質を反映しています。</p><svg class="viz-root chart" viewBox="0 0 480 222" width="100%" height="222" role="img" aria-label="bar chart"><g class="bar-row"><title>uniprot: 49.5%</title><text x="122" y="19.0" text-anchor="end" class="bar-label">uniprot</text><rect x="130" y="6" width="280.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="416.0" y="19.0" class="bar-value">49.5%</text></g><g class="bar-row"><title>pubchem: 13.9%</title><text x="122" y="43.0" text-anchor="end" class="bar-label">pubchem</text><rect x="130" y="30" width="78.8" height="18" rx="3" class="bar-fill bar-c1"/><text x="214.8" y="43.0" class="bar-value">13.9%</text></g><g class="bar-row"><title>ddbj: 12.9%</title><text x="122" y="67.0" text-anchor="end" class="bar-label">ddbj</text><rect x="130" y="54" width="72.9" height="18" rx="3" class="bar-fill bar-c1"/><text x="208.9" y="67.0" class="bar-value">12.9%</text></g><g class="bar-row"><title>wikidata: 9.7%</title><text x="122" y="91.0" text-anchor="end" class="bar-label">wikidata</text><rect x="130" y="78" width="54.9" height="18" rx="3" class="bar-fill bar-c1"/><text x="190.9" y="91.0" class="bar-value">9.7%</text></g><g class="bar-row"><title>pdb: 4.7%</title><text x="122" y="115.0" text-anchor="end" class="bar-label">pdb</text><rect x="130" y="102" width="26.8" height="18" rx="3" class="bar-fill bar-c1"/><text x="162.8" y="115.0" class="bar-value">4.7%</text></g><g class="bar-row"><title>kero: 4.4%</title><text x="122" y="139.0" text-anchor="end" class="bar-label">kero</text><rect x="130" y="126" width="25.0" height="18" rx="3" class="bar-fill bar-c1"/><text x="161.0" y="139.0" class="bar-value">4.4%</text></g><g class="bar-row"><title>mbgd: 1.0%</title><text x="122" y="163.0" text-anchor="end" class="bar-label">mbgd</text><rect x="130" y="150" width="5.7" height="18" rx="3" class="bar-fill bar-c1"/><text x="141.7" y="163.0" class="bar-value">1.0%</text></g><g class="bar-row"><title>expressionatlas: 0.9%</title><text x="122" y="187.0" text-anchor="end" class="bar-label">expressionatlas</text><rect x="130" y="174" width="5.4" height="18" rx="3" class="bar-fill bar-c1"/><text x="141.4" y="187.0" class="bar-value">0.9%</text></g><g class="bar-row"><title>その他 46件: 2.8%</title><text x="122" y="211.0" text-anchor="end" class="bar-label">その他 46件</text><rect x="130" y="198" width="15.7" height="18" rx="3" class="bar-fill bar-c1"/><text x="151.7" y="211.0" class="bar-value">2.8%</text></g></svg></div>
+  </div>
+  <div class='combo'><h4>ドキュメント長の分布（全最終トリプル）</h4><p class='muted'>最終トリプル1件ごとに、両端のドキュメントの長さを数えています（同じドキュメントも、現れたトリプルの数だけ数えます）。23データセットは全行を集計し、31データセットは無作為に抽出した計 35,324,746 行から推定しました。全体平均は、doc1 が 629 文字（推定値との差 -0.2%）、doc2 が 859 文字（同 +0.4%）です。中央値は、doc1 が 256–511 文字、doc2 が 128–255 文字の区間にあります。</p><svg class="viz-root chart" viewBox="0 0 820 284" width="100%" height="284" role="img" aria-label="最終トリプルに占める割合"><rect x="48" y="4" width="10" height="10" rx="2" class="bar-fill bar-c1"/><text x="63" y="13" class="bar-legend">doc1（主語側）</text><rect x="181" y="4" width="10" height="10" rx="2" class="bar-fill bar-c2"/><text x="196" y="13" class="bar-legend">doc2（目的語側）</text><text x="42" y="30" text-anchor="start" class="bar-legend">最終トリプルに占める割合</text><line x1="48" x2="810" y1="240.0" y2="240.0" class="grid"/><text x="42" y="244.0" text-anchor="end" class="bar-value">0%</text><line x1="48" x2="810" y1="200.0" y2="200.0" class="grid"/><text x="42" y="204.0" text-anchor="end" class="bar-value">10%</text><line x1="48" x2="810" y1="160.0" y2="160.0" class="grid"/><text x="42" y="164.0" text-anchor="end" class="bar-value">20%</text><line x1="48" x2="810" y1="120.0" y2="120.0" class="grid"/><text x="42" y="124.0" text-anchor="end" class="bar-value">30%</text><line x1="48" x2="810" y1="80.0" y2="80.0" class="grid"/><text x="42" y="84.0" text-anchor="end" class="bar-value">40%</text><line x1="48" x2="810" y1="40.0" y2="40.0" class="grid"/><text x="42" y="44.0" text-anchor="end" class="bar-value">50%</text><g class="col"><title>64〜127 文字: doc1（主語側） 20.7%, doc2（目的語側） 15.9%</title><rect x="48.0" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M54.0,240 v-78.9 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v78.9 z"/><path class="bar-fill bar-c2" d="M76.2,240 v-59.6 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v59.6 z"/><text x="75.2" y="256" text-anchor="middle" class="bar-value">64</text></g><g class="col"><title>128〜255 文字: doc1（主語側） 22.5%, doc2（目的語側） 47.4%</title><rect x="102.4" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M108.4,240 v-85.9 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v85.9 z"/><path class="bar-fill bar-c2" d="M130.6,240 v-185.7 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v185.7 z"/><text x="129.6" y="256" text-anchor="middle" class="bar-value">128</text></g><g class="col"><title>256〜511 文字: doc1（主語側） 30.9%, doc2（目的語側） 17.6%</title><rect x="156.9" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M162.9,240 v-119.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v119.4 z"/><path class="bar-fill bar-c2" d="M185.1,240 v-66.3 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v66.3 z"/><text x="184.1" y="256" text-anchor="middle" class="bar-value">256</text></g><g class="col"><title>512〜1,023 文字: doc1（主語側） 6.8%, doc2（目的語側） 9.5%</title><rect x="211.3" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M217.3,240 v-23.0 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v23.0 z"/><path class="bar-fill bar-c2" d="M239.5,240 v-34.1 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v34.1 z"/><text x="238.5" y="256" text-anchor="middle" class="bar-value">512</text></g><g class="col"><title>1,024〜2,047 文字: doc1（主語側） 8.2%, doc2（目的語側） 5.1%</title><rect x="265.7" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M271.7,240 v-29.0 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v29.0 z"/><path class="bar-fill bar-c2" d="M293.9,240 v-16.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v16.4 z"/><text x="292.9" y="256" text-anchor="middle" class="bar-value">1K</text></g><g class="col"><title>2,048〜4,095 文字: doc1（主語側） 9.9%, doc2（目的語側） 2.1%</title><rect x="320.1" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M326.1,240 v-35.7 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v35.7 z"/><path class="bar-fill bar-c2" d="M348.4,240 v-4.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v4.4 z"/><text x="347.4" y="256" text-anchor="middle" class="bar-value">2K</text></g><g class="col"><title>4,096〜8,191 文字: doc1（主語側） 1.0%, doc2（目的語側） 1.1%</title><rect x="374.6" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c1" d="M380.6,240 v-0.0 q0,-3.8 3.8,-3.8 h12.5 q3.8,0 3.8,3.8 v0.0 z"/><path class="bar-fill bar-c2" d="M402.8,240 v-0.4 q0,-4.0 4.0,-4.0 h12.2 q4.0,0 4.0,4.0 v0.4 z"/><text x="401.8" y="256" text-anchor="middle" class="bar-value">4K</text></g><g class="col"><title>8,192〜16,383 文字: doc1（主語側） &lt;0.1%, doc2（目的語側） 0.3%</title><rect x="429.0" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M457.2,240 v-0.0 q0,-1.4 1.4,-1.4 h17.4 q1.4,0 1.4,1.4 v0.0 z"/><text x="456.2" y="256" text-anchor="middle" class="bar-value">8K</text></g><g class="col"><title>16,384〜32,767 文字: doc1（主語側） &lt;0.1%, doc2（目的語側） 0.4%</title><rect x="483.4" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M511.6,240 v-0.0 q0,-1.7 1.7,-1.7 h16.8 q1.7,0 1.7,1.7 v0.0 z"/><text x="510.6" y="256" text-anchor="middle" class="bar-value">16K</text></g><g class="col"><title>32,768〜65,535 文字: doc1（主語側） &lt;0.1%, doc2（目的語側） 0.3%</title><rect x="537.9" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M566.1,240 v-0.0 q0,-1.2 1.2,-1.2 h17.8 q1.2,0 1.2,1.2 v0.0 z"/><text x="565.1" y="256" text-anchor="middle" class="bar-value">32K</text></g><g class="col"><title>65,536〜131,071 文字: doc1（主語側） &lt;0.1%, doc2（目的語側） 0.2%</title><rect x="592.3" y="40" width="54.4" height="200" class="hit"/><path class="bar-fill bar-c2" d="M620.5,240 v-0.0 q0,-0.7 0.7,-0.7 h18.8 q0.7,0 0.7,0.7 v0.0 z"/><text x="619.5" y="256" text-anchor="middle" class="bar-value">64K</text></g><g class="col"><title>131,072〜262,143 文字: doc1（主語側） &lt;0.1%, doc2（目的語側） &lt;0.1%</title><rect x="646.7" y="40" width="54.4" height="200" class="hit"/><text x="673.9" y="256" text-anchor="middle" class="bar-value">128K</text></g><g class="col"><title>262,144〜524,287 文字: doc1（主語側） &lt;0.1%, doc2（目的語側） &lt;0.1%</title><rect x="701.1" y="40" width="54.4" height="200" class="hit"/><text x="728.4" y="256" text-anchor="middle" class="bar-value">256K</text></g><g class="col"><title>524,288〜1,048,575 文字: doc1（主語側） 0.0%, doc2（目的語側） &lt;0.1%</title><rect x="755.6" y="40" width="54.4" height="200" class="hit"/><text x="782.8" y="256" text-anchor="middle" class="bar-value">512K</text></g><text x="429.0" y="276" text-anchor="middle" class="bar-legend">ドキュメント長（文字数、各区間の下限。区間の幅は2倍ずつ）</text></svg><details><summary>数値の表を表示</summary><div class='scroll'><table class='num-table'><thead><tr><th>長さ（文字）</th><th>doc1</th><th>doc1 割合</th><th>doc2</th><th>doc2 割合</th></tr></thead><tbody><tr><td>64–127</td><td>7,445,000,000</td><td>20.7%</td><td>5,712,000,000</td><td>15.9%</td></tr><tr><td>128–255</td><td>8,070,000,000</td><td>22.5%</td><td>17,030,000,000</td><td>47.4%</td></tr><tr><td>256–511</td><td>11,080,000,000</td><td>30.9%</td><td>6,310,000,000</td><td>17.6%</td></tr><tr><td>512–1,023</td><td>2,429,000,000</td><td>6.8%</td><td>3,425,000,000</td><td>9.5%</td></tr><tr><td>1,024–2,047</td><td>2,962,000,000</td><td>8.2%</td><td>1,834,000,000</td><td>5.1%</td></tr><tr><td>2,048–4,095</td><td>3,562,000,000</td><td>9.9%</td><td>753,900,000</td><td>2.1%</td></tr><tr><td>4,096–8,191</td><td>344,700,000</td><td>1.0%</td><td>397,700,000</td><td>1.1%</td></tr><tr><td>8,192–16,383</td><td>12,840,000</td><td>&lt;0.1%</td><td>125,700,000</td><td>0.3%</td></tr><tr><td>16,384–32,767</td><td>5,039,000</td><td>&lt;0.1%</td><td>155,300,000</td><td>0.4%</td></tr><tr><td>32,768–65,535</td><td>2,084,000</td><td>&lt;0.1%</td><td>106,800,000</td><td>0.3%</td></tr><tr><td>65,536–131,071</td><td>439,100</td><td>&lt;0.1%</td><td>62,000,000</td><td>0.2%</td></tr><tr><td>131,072–262,143</td><td>474,400</td><td>&lt;0.1%</td><td>3,890,000</td><td>&lt;0.1%</td></tr><tr><td>262,144–524,287</td><td>27,210</td><td>&lt;0.1%</td><td>55,180</td><td>&lt;0.1%</td></tr><tr><td>524,288–1,048,575</td><td>0</td><td>0.0%</td><td>5,352</td><td>&lt;0.1%</td></tr></tbody></table></div></details></div>
+  <div class='combo'><h4>relation（edge type）頻度 上位</h4><p class='muted'>名寄せ後の関係種別は 18,642 種類です。このうち 18,558 種類は1つのデータセットにだけ現れ、wikidata だけで 18,000 種類あります。</p><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>データセット数</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>5,185,146,246</td><td>14.4%</td><td>19</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>3,141,510,028</td><td>8.7%</td><td>4</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr><tr><td>3</td><td>2,842,156,149</td><td>7.9%</td><td>5</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr><tr><td>4</td><td>2,801,479,034</td><td>7.8%</td><td>15</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>5</td><td>2,149,975,614</td><td>6.0%</td><td>1</td><td class='uri'>http://purl.uniprot.org/core/database</td></tr><tr><td>6</td><td>1,637,536,324</td><td>4.6%</td><td>2</td><td class='uri'>http://purl.org/spar/cito/isDiscussedBy</td></tr><tr><td>7</td><td>1,408,322,040</td><td>3.9%</td><td>1</td><td class='uri'>http://rdf.wwpdb.org/schema/pdbx-with-vrptx-v50.owl#of_datablock</td></tr><tr><td>8</td><td>1,332,240,577</td><td>3.7%</td><td>1</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#subject</td></tr><tr><td>9</td><td>1,158,434,754</td><td>3.2%</td><td>2</td><td class='uri'>http://purl.uniprot.org/core/classifiedWith</td></tr><tr><td>10</td><td>1,040,630,152</td><td>2.9%</td><td>2</td><td class='uri'>http://purl.uniprot.org/core/annotation</td></tr><tr><td>11</td><td>917,426,868</td><td>2.6%</td><td>1</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#predicate</td></tr><tr><td>12</td><td>730,745,813</td><td>2.0%</td><td>2</td><td class='uri'>http://purl.obolibrary.org/obo/BFO_0000050</td></tr><tr><td>13</td><td>729,797,326</td><td>2.0%</td><td>3</td><td class='uri'>http://purl.obolibrary.org/obo/RO_0002162</td></tr><tr><td>14</td><td>697,105,169</td><td>1.9%</td><td>2</td><td class='uri'>http://semanticscience.org/resource/SIO_000974</td></tr><tr><td>15</td><td>507,878,473</td><td>1.4%</td><td>1</td><td class='uri'>http://www.w3.org/ns/prov#wasDerivedFrom</td></tr><tr><td>16</td><td>383,826,476</td><td>1.1%</td><td>2</td><td class='uri'>http://biohackathon.org/resource/faldo#location</td></tr><tr><td>17</td><td>339,891,738</td><td>0.9%</td><td>2</td><td class='uri'>http://purl.org/dc/terms/source</td></tr><tr><td>18</td><td>311,680,086</td><td>0.9%</td><td>1</td><td class='uri'>http://www.wikidata.org/prop/direct/P2860</td></tr><tr><td>19</td><td>284,859,971</td><td>0.8%</td><td>1</td><td class='uri'>http://purl.uniprot.org/core/context</td></tr><tr><td>20</td><td>278,954,646</td><td>0.8%</td><td>1</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#object</td></tr></tbody></table></div><div class='combo'><h4>多くのデータセットに共通する relation</h4><table class='rel-table'><thead><tr><th>#</th><th>件数</th><th>割合</th><th>データセット数</th><th>relation (edge type)</th></tr></thead><tbody><tr><td>1</td><td>5,185,146,246</td><td>14.4%</td><td>19</td><td class='uri'>http://www.w3.org/1999/02/22-rdf-syntax-ns#type</td></tr><tr><td>2</td><td>3,708,285</td><td>&lt;0.1%</td><td>18</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subClassOf</td></tr><tr><td>3</td><td>2,801,479,034</td><td>7.8%</td><td>15</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#seeAlso</td></tr><tr><td>4</td><td>3,368</td><td>&lt;0.1%</td><td>14</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#domain</td></tr><tr><td>5</td><td>2,429</td><td>&lt;0.1%</td><td>13</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#range</td></tr><tr><td>6</td><td>18,170</td><td>&lt;0.1%</td><td>11</td><td class='uri'>http://www.w3.org/2000/01/rdf-schema#subPropertyOf</td></tr><tr><td>7</td><td>2,842,156,149</td><td>7.9%</td><td>5</td><td class='uri'>http://semanticscience.org/resource/SIO_000008</td></tr><tr><td>8</td><td>53,714,256</td><td>0.1%</td><td>5</td><td class='uri'>http://purl.org/dc/terms/references</td></tr><tr><td>9</td><td>1,060</td><td>&lt;0.1%</td><td>5</td><td class='uri'>http://www.w3.org/2002/07/owl#inverseOf</td></tr><tr><td>10</td><td>3,141,510,028</td><td>8.7%</td><td>4</td><td class='uri'>http://biohackathon.org/resource/faldo#reference</td></tr></tbody></table></div>
+  <div class='combo'><h4>KGE用スプリットの合計</h4><p class='muted'>分割の合計（random）が最終トリプル数と一致しないデータセット: biomodels, pubchem。</p><div class='scroll'><table class='num-table'><thead><tr><th>分割</th><th>データセット数</th><th>エンティティ（延べ）</th><th>train</th><th>valid</th><th>test</th></tr></thead><tbody><tr><td>random</td><td>54</td><td>14,879,100,636</td><td>30,494,690,735</td><td>2,641,736,065</td><td>2,695,859,044</td></tr><tr><td>random_clean</td><td>54</td><td>14,879,100,636</td><td>25,398,530,369</td><td>2,512,588,711</td><td>2,559,337,490</td></tr></tbody></table></div></div>
+  </section>
 
   <h2>データセット一覧</h2>
   <table class="index-table">
@@ -112,7 +148,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>16,593,980 行</td><td>2.1GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,616,909 ドキュメント, 平均5.69属性/ドキュメント</td><td>702.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,136,434 トリプル (both非空 100.0%)</td><td>4.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>16,593,980 行</td><td>2.1GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>16,593,980 行 / 関係種別 122</td><td>2.1GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,616,909 ドキュメント, 平均5.69属性/ドキュメント</td><td>702.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,136,434 トリプル (both非空 100.0%)</td><td>4.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -135,7 +171,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>28,109,345 行</td><td>4.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>4,428,540 ドキュメント, 平均2.42属性/ドキュメント</td><td>1.4GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>6,570,182 トリプル (both非空 100.0%)</td><td>58.4GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>28,109,345 行</td><td>4.9GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>28,087,791 行 / 関係種別 74</td><td>4.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>4,428,540 ドキュメント, 平均2.42属性/ドキュメント</td><td>1.4GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>6,570,182 トリプル (both非空 100.0%)</td><td>58.4GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -158,7 +194,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>270,301,282 行</td><td>35.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>47,370,202 ドキュメント, 平均2.33属性/ドキュメント</td><td>10.6GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>55,387,822 トリプル (both非空 100.0%)</td><td>34.0GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>270,301,282 行</td><td>35.9GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>270,301,282 行 / 関係種別 170</td><td>35.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>47,370,202 ドキュメント, 平均2.33属性/ドキュメント</td><td>10.6GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>55,387,822 トリプル (both非空 100.0%)</td><td>34.0GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -181,7 +217,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>658,646,362 行</td><td>100.8GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>36,600,446 ドキュメント, 平均13.98属性/ドキュメント</td><td>44.0GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>72,760,304 トリプル (both非空 100.0%)</td><td>119.9GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>658,646,362 行</td><td>100.8GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>658,576,132 行 / 関係種別 2,816</td><td>100.8GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>36,600,446 ドキュメント, 平均13.98属性/ドキュメント</td><td>44.0GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>72,760,304 トリプル (both非空 100.0%)</td><td>119.9GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -204,7 +240,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>10,798,737 行</td><td>1.4GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>742,522 ドキュメント, 平均6.77属性/ドキュメント</td><td>436.8MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,315,581 トリプル (both非空 100.0%)</td><td>2.6GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>10,798,737 行</td><td>1.4GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>10,798,737 行 / 関係種別 36</td><td>1.4GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>742,522 ドキュメント, 平均6.77属性/ドキュメント</td><td>436.8MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,315,581 トリプル (both非空 100.0%)</td><td>2.6GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -227,7 +263,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>8,817,518 行</td><td>1.2GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>224,549 ドキュメント, 平均13.15属性/ドキュメント</td><td>297.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>509,310 トリプル (both非空 100.0%)</td><td>1.0GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>8,817,518 行</td><td>1.2GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>3,707,095 行 / 関係種別 37</td><td>540.2MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>224,549 ドキュメント, 平均13.15属性/ドキュメント</td><td>297.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>509,310 トリプル (both非空 100.0%)</td><td>1.0GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -250,7 +286,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>740,286,192 行</td><td>110.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>83,960,689 ドキュメント, 平均4.36属性/ドキュメント</td><td>32.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>261,167,578 トリプル (both非空 100.0%)</td><td>330.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>740,286,192 行</td><td>110.6GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>740,286,033 行 / 関係種別 152</td><td>110.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>83,960,689 ドキュメント, 平均4.36属性/ドキュメント</td><td>32.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>261,167,578 トリプル (both非空 100.0%)</td><td>330.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -273,7 +309,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>2,014,128,835 行</td><td>229.7GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,063,484 ドキュメント, 平均14.18属性/ドキュメント</td><td>4.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,595,245 トリプル (both非空 100.0%)</td><td>7.4GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>2,014,128,835 行</td><td>229.7GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>83,044,465 行 / 関係種別 27</td><td>9.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,063,484 ドキュメント, 平均14.18属性/ドキュメント</td><td>4.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,595,245 トリプル (both非空 100.0%)</td><td>7.4GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -296,7 +332,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>15,912 行</td><td>2.2MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>4,464 ドキュメント, 平均2.56属性/ドキュメント</td><td>1.3MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>2,184 トリプル (both非空 100.0%)</td><td>1.4MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>15,912 行</td><td>2.2MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>15,912 行 / 関係種別 20</td><td>2.2MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>4,464 ドキュメント, 平均2.56属性/ドキュメント</td><td>1.3MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>2,184 トリプル (both非空 100.0%)</td><td>1.4MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -319,7 +355,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>698,613,731 行</td><td>114.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>132,944,558 ドキュメント, 平均2.19属性/ドキュメント</td><td>34.9GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>21,675,235 トリプル (both非空 100.0%)</td><td>10.9GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>698,613,731 行</td><td>114.0GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>698,613,731 行 / 関係種別 31</td><td>114.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>132,944,558 ドキュメント, 平均2.19属性/ドキュメント</td><td>34.9GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>21,675,235 トリプル (both非空 100.0%)</td><td>10.9GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -342,7 +378,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>3,895,883 行</td><td>559.8MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>749,892 ドキュメント, 平均2.80属性/ドキュメント</td><td>218.1MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>599,484 トリプル (both非空 100.0%)</td><td>402.1MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>3,895,883 行</td><td>559.8MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>3,895,883 行 / 関係種別 20</td><td>559.8MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>749,892 ドキュメント, 平均2.80属性/ドキュメント</td><td>218.1MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>599,484 トリプル (both非空 100.0%)</td><td>402.1MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -365,7 +401,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>45,532,222,373 行</td><td>7.0TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,470,960,051 ドキュメント, 平均3.66属性/ドキュメント</td><td>2.1TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>4,632,608,650 トリプル (both非空 100.0%)</td><td>4.9TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>45,532,222,373 行</td><td>7.0TB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>45,532,222,373 行 / 関係種別 151</td><td>7.0TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,470,960,051 ドキュメント, 平均3.66属性/ドキュメント</td><td>2.1TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>4,632,608,650 トリプル (both非空 100.0%)</td><td>4.9TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -388,7 +424,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>26,152,683 行</td><td>3.8GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,323,512 ドキュメント, 平均1.47属性/ドキュメント</td><td>481.9MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>7,348,164 トリプル (both非空 100.0%)</td><td>3.6GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>26,152,683 行</td><td>3.8GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>13,950,411 行 / 関係種別 15</td><td>2.2GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,323,512 ドキュメント, 平均1.47属性/ドキュメント</td><td>481.9MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>7,348,164 トリプル (both非空 100.0%)</td><td>3.6GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -411,7 +447,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>685,755,600 行</td><td>136.8GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>117,772,401 ドキュメント, 平均2.10属性/ドキュメント</td><td>37.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>340,717,311 トリプル (both非空 100.0%)</td><td>205.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>685,755,600 行</td><td>136.8GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>685,755,491 行 / 関係種別 37</td><td>136.8GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>117,772,401 ドキュメント, 平均2.10属性/ドキュメント</td><td>37.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>340,717,311 トリプル (both非空 100.0%)</td><td>205.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -434,7 +470,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>54 行</td><td>7.4KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>14 ドキュメント, 平均2.43属性/ドキュメント</td><td>3.6KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5 トリプル (both非空 100.0%)</td><td>2.8KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>54 行</td><td>7.4KB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>54 行 / 関係種別 17</td><td>7.4KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>14 ドキュメント, 平均2.43属性/ドキュメント</td><td>3.6KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5 トリプル (both非空 100.0%)</td><td>2.8KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -457,7 +493,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>13,915 行</td><td>2.4MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,084 ドキュメント, 平均3.46属性/ドキュメント</td><td>577.3KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>4,873 トリプル (both非空 100.0%)</td><td>5.7MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>13,915 行</td><td>2.4MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>13,882 行 / 関係種別 432</td><td>2.4MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,084 ドキュメント, 平均3.46属性/ドキュメント</td><td>577.3KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>4,873 トリプル (both非空 100.0%)</td><td>5.7MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -480,7 +516,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>16,048 行</td><td>2.4MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,201 ドキュメント, 平均1.37属性/ドキュメント</td><td>1.2MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,576 トリプル (both非空 100.0%)</td><td>2.1MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>16,048 行</td><td>2.4MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>16,048 行 / 関係種別 28</td><td>2.4MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,201 ドキュメント, 平均1.37属性/ドキュメント</td><td>1.2MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,576 トリプル (both非空 100.0%)</td><td>2.1MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -503,7 +539,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>202,899,388 行</td><td>31.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>20,475,984 ドキュメント, 平均2.22属性/ドキュメント</td><td>5.7GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>14,658,156 トリプル (both非空 100.0%)</td><td>13.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>202,899,388 行</td><td>31.0GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>173,060,167 行 / 関係種別 439</td><td>27.3GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>20,475,984 ドキュメント, 平均2.22属性/ドキュメント</td><td>5.7GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>14,658,156 トリプル (both非空 100.0%)</td><td>13.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -526,7 +562,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,792,124 行</td><td>326.7MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>373,050 ドキュメント, 平均1.00属性/ドキュメント</td><td>96.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>673,033 トリプル (both非空 100.0%)</td><td>300.6MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,792,124 行</td><td>326.7MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>1,792,124 行 / 関係種別 30</td><td>326.7MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>373,050 ドキュメント, 平均1.00属性/ドキュメント</td><td>96.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>673,033 トリプル (both非空 100.0%)</td><td>300.6MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -549,7 +585,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>48,602,271 行</td><td>5.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>516,030 ドキュメント, 平均87.28属性/ドキュメント</td><td>2.9GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>516,024 トリプル (both非空 100.0%)</td><td>3.1GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>48,602,271 行</td><td>5.9GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>48,602,271 行 / 関係種別 116</td><td>5.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>516,030 ドキュメント, 平均87.28属性/ドキュメント</td><td>2.9GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>516,024 トリプル (both非空 100.0%)</td><td>3.1GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -572,7 +608,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>47,093,595 行</td><td>5.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,452,178 ドキュメント, 平均3.41属性/ドキュメント</td><td>531.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,876,940 トリプル (both非空 100.0%)</td><td>2.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>47,093,595 行</td><td>5.6GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>13,589,362 行 / 関係種別 29</td><td>2.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,452,178 ドキュメント, 平均3.41属性/ドキュメント</td><td>531.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,876,940 トリプル (both非空 100.0%)</td><td>2.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -595,7 +631,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,350,555 行</td><td>152.0MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>362,755 ドキュメント, 平均1.66属性/ドキュメント</td><td>57.9MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>337,215 トリプル (both非空 100.0%)</td><td>213.2MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,350,555 行</td><td>152.0MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>1,350,555 行 / 関係種別 9</td><td>152.0MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>362,755 ドキュメント, 平均1.66属性/ドキュメント</td><td>57.9MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>337,215 トリプル (both非空 100.0%)</td><td>213.2MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -618,7 +654,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,553,120 行</td><td>191.5MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>319,471 ドキュメント, 平均1.14属性/ドキュメント</td><td>43.8MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>319,470 トリプル (both非空 100.0%)</td><td>119.5MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,553,120 行</td><td>191.5MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>1,553,120 行 / 関係種別 9</td><td>191.5MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>319,471 ドキュメント, 平均1.14属性/ドキュメント</td><td>43.8MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>319,470 トリプル (both非空 100.0%)</td><td>119.5MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -641,7 +677,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>577,082,774 行</td><td>66.5GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>51,413,727 ドキュメント, 平均8.40属性/ドキュメント</td><td>29.0GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>93,499,632 トリプル (both非空 100.0%)</td><td>106.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>577,082,774 行</td><td>66.5GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>577,082,774 行 / 関係種別 66</td><td>66.5GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>51,413,727 ドキュメント, 平均8.40属性/ドキュメント</td><td>29.0GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>93,499,632 トリプル (both非空 100.0%)</td><td>106.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -664,7 +700,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>575,572,488 行</td><td>72.4GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>24,635,411 ドキュメント, 平均1.07属性/ドキュメント</td><td>3.4GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>66,997,422 トリプル (both非空 100.0%)</td><td>26.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>575,572,488 行</td><td>72.4GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>100,308,074 行 / 関係種別 46</td><td>13.5GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>24,635,411 ドキュメント, 平均1.07属性/ドキュメント</td><td>3.4GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>66,997,422 トリプル (both非空 100.0%)</td><td>26.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -687,7 +723,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>10,236,355,450 行</td><td>1.8TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>773,557,733 ドキュメント, 平均2.87属性/ドキュメント</td><td>245.9GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,586,218,386 トリプル (both非空 100.0%)</td><td>1.1TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>10,236,355,450 行</td><td>1.8TB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>10,236,355,450 行 / 関係種別 56</td><td>1.8TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>773,557,733 ドキュメント, 平均2.87属性/ドキュメント</td><td>245.9GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,586,218,386 トリプル (both非空 100.0%)</td><td>1.1TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -710,7 +746,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>3,489,772 行</td><td>550.9MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>542,024 ドキュメント, 平均2.39属性/ドキュメント</td><td>167.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>484,109 トリプル (both非空 100.0%)</td><td>317.1MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>3,489,772 行</td><td>550.9MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>3,489,772 行 / 関係種別 19</td><td>550.9MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>542,024 ドキュメント, 平均2.39属性/ドキュメント</td><td>167.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>484,109 トリプル (both非空 100.0%)</td><td>317.1MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -733,7 +769,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>24 行</td><td>4.3KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>7 ドキュメント, 平均1.14属性/ドキュメント</td><td>1.7KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3 トリプル (both非空 100.0%)</td><td>1.9KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>24 行</td><td>4.3KB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>24 行 / 関係種別 7</td><td>4.3KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>7 ドキュメント, 平均1.14属性/ドキュメント</td><td>1.7KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3 トリプル (both非空 100.0%)</td><td>1.9KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -756,7 +792,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,609,017,926 行</td><td>253.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>208,234,848 ドキュメント, 平均2.06属性/ドキュメント</td><td>50.8GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>365,137,606 トリプル (both非空 100.0%)</td><td>262.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,609,017,926 行</td><td>253.9GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>1,609,017,926 行 / 関係種別 72</td><td>253.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>208,234,848 ドキュメント, 平均2.06属性/ドキュメント</td><td>50.8GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>365,137,606 トリプル (both非空 100.0%)</td><td>262.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -779,7 +815,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>122,816,108 行</td><td>14.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>125,007 ドキュメント, 平均1.00属性/ドキュメント</td><td>19.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1 トリプル (both非空 100.0%)</td><td>615.0B</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>122,816,108 行</td><td>14.6GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>95,904,479 行 / 関係種別 9</td><td>11.7GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>125,007 ドキュメント, 平均1.00属性/ドキュメント</td><td>19.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1 トリプル (both非空 100.0%)</td><td>615.0B</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -802,7 +838,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,772,251 行</td><td>219.9MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>254,791 ドキュメント, 平均4.22属性/ドキュメント</td><td>80.9MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>429,625 トリプル (both非空 100.0%)</td><td>436.5MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,772,251 行</td><td>219.9MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>1,772,251 行 / 関係種別 72</td><td>219.9MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>254,791 ドキュメント, 平均4.22属性/ドキュメント</td><td>80.9MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>429,625 トリプル (both非空 100.0%)</td><td>436.5MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -825,7 +861,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>31,358,769 行</td><td>4.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,288,963 ドキュメント, 平均3.41属性/ドキュメント</td><td>710.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>10,157,878 トリプル (both非空 100.0%)</td><td>5.7GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>31,358,769 行</td><td>4.0GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>31,358,769 行 / 関係種別 68</td><td>4.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,288,963 ドキュメント, 平均3.41属性/ドキュメント</td><td>710.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>10,157,878 トリプル (both非空 100.0%)</td><td>5.7GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -848,7 +884,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>36,931 行</td><td>5.7MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,780 ドキュメント, 平均7.38属性/ドキュメント</td><td>2.5MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,622 トリプル (both非空 100.0%)</td><td>6.6MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>36,931 行</td><td>5.7MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>36,931 行 / 関係種別 19</td><td>5.7MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,780 ドキュメント, 平均7.38属性/ドキュメント</td><td>2.5MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,622 トリプル (both非空 100.0%)</td><td>6.6MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -871,7 +907,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>563,764,877 行</td><td>65.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>57,768,665 ドキュメント, 平均7.01属性/ドキュメント</td><td>28.6GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>26,822,006 トリプル (both非空 100.0%)</td><td>48.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>563,764,877 行</td><td>65.9GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>563,764,877 行 / 関係種別 19</td><td>65.9GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>57,768,665 ドキュメント, 平均7.01属性/ドキュメント</td><td>28.6GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>26,822,006 トリプル (both非空 100.0%)</td><td>48.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -894,7 +930,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>298,762,865 行</td><td>53.3GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>42,421,324 ドキュメント, 平均3.87属性/ドキュメント</td><td>27.8GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>49,073,906 トリプル (both非空 100.0%)</td><td>64.3GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>298,762,865 行</td><td>53.3GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>249,043,581 行 / 関係種別 29</td><td>46.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>42,421,324 ドキュメント, 平均3.87属性/ドキュメント</td><td>27.8GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>49,073,906 トリプル (both非空 100.0%)</td><td>64.3GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -917,7 +953,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>431,371,625 行</td><td>54.7GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>137,724,483 ドキュメント, 平均1.51属性/ドキュメント</td><td>24.2GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>113,471,445 トリプル (both非空 100.0%)</td><td>87.3GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>431,371,625 行</td><td>54.7GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>431,371,625 行 / 関係種別 40</td><td>54.7GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>137,724,483 ドキュメント, 平均1.51属性/ドキュメント</td><td>24.2GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>113,471,445 トリプル (both非空 100.0%)</td><td>87.3GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -940,7 +976,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,982,812 行</td><td>282.9MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>140,454 ドキュメント, 平均2.30属性/ドキュメント</td><td>33.3MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>188,413 トリプル (both非空 100.0%)</td><td>84.7MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,982,812 行</td><td>282.9MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>1,982,812 行 / 関係種別 33</td><td>282.9MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>140,454 ドキュメント, 平均2.30属性/ドキュメント</td><td>33.3MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>188,413 トリプル (both非空 100.0%)</td><td>84.7MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -963,7 +999,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>40,424 行</td><td>6.7MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,380 ドキュメント, 平均1.96属性/ドキュメント</td><td>1.5MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5,140 トリプル (both非空 100.0%)</td><td>3.6MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>40,424 行</td><td>6.7MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>40,235 行 / 関係種別 35</td><td>6.7MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,380 ドキュメント, 平均1.96属性/ドキュメント</td><td>1.5MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5,140 トリプル (both非空 100.0%)</td><td>3.6MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -986,7 +1022,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>7,601 行</td><td>1006.8KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,272 ドキュメント, 平均1.35属性/ドキュメント</td><td>401.7KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>2,267 トリプル (both非空 100.0%)</td><td>1.7MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>7,601 行</td><td>1006.8KB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>7,601 行 / 関係種別 7</td><td>1006.8KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,272 ドキュメント, 平均1.35属性/ドキュメント</td><td>401.7KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>2,267 トリプル (both非空 100.0%)</td><td>1.7MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1009,7 +1045,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>22,642,775,052 行</td><td>3.5TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,425,472,688 ドキュメント, 平均9.48属性/ドキュメント</td><td>1.3TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,700,496,339 トリプル (both非空 100.0%)</td><td>2.3TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>22,642,775,052 行</td><td>3.5TB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>20,565,896,504 行 / 関係種別 4,029</td><td>3.2TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,425,472,688 ドキュメント, 平均9.48属性/ドキュメント</td><td>1.3TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,700,496,339 トリプル (both非空 100.0%)</td><td>2.3TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1032,7 +1068,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>13,651,958 行</td><td>2.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,963,587 ドキュメント, 平均2.49属性/ドキュメント</td><td>544.1MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,369,609 トリプル (both非空 100.0%)</td><td>2.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>13,651,958 行</td><td>2.0GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>13,651,958 行 / 関係種別 23</td><td>2.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,963,587 ドキュメント, 平均2.49属性/ドキュメント</td><td>544.1MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,369,609 トリプル (both非空 100.0%)</td><td>2.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1055,7 +1091,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>5,448 行</td><td>983.1KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,330 ドキュメント, 平均1.65属性/ドキュメント</td><td>377.7KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,461 トリプル (both非空 100.0%)</td><td>908.3KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>5,448 行</td><td>983.1KB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>5,448 行 / 関係種別 18</td><td>983.1KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,330 ドキュメント, 平均1.65属性/ドキュメント</td><td>377.7KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,461 トリプル (both非空 100.0%)</td><td>908.3KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1078,7 +1114,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>29,211,634 行</td><td>4.8GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,040,501 ドキュメント, 平均2.60属性/ドキュメント</td><td>806.3MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,044,747 トリプル (both非空 100.0%)</td><td>2.2GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>29,211,634 行</td><td>4.8GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>29,211,634 行 / 関係種別 20</td><td>4.8GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>2,040,501 ドキュメント, 平均2.60属性/ドキュメント</td><td>806.3MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,044,747 トリプル (both非空 100.0%)</td><td>2.2GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1101,7 +1137,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>13,190,186 行</td><td>1.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>111,610 ドキュメント, 平均1.10属性/ドキュメント</td><td>17.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>52,509 トリプル (both非空 100.0%)</td><td>20.4MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>13,190,186 行</td><td>1.6GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>13,190,186 行 / 関係種別 11</td><td>1.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>111,610 ドキュメント, 平均1.10属性/ドキュメント</td><td>17.4MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>52,509 トリプル (both非空 100.0%)</td><td>20.4MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1124,7 +1160,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>25,390,124,784 行</td><td>4.1TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>9,090,271,486 ドキュメント, 平均1.01属性/ドキュメント</td><td>1.8TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5,008,482,850 トリプル (both非空 100.0%)</td><td>10.1TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>25,390,124,784 行</td><td>4.1TB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>25,390,124,784 行 / 関係種別 155</td><td>4.1TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>9,090,271,486 ドキュメント, 平均1.01属性/ドキュメント</td><td>1.8TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5,008,482,850 トリプル (both非空 100.0%)</td><td>10.1TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1147,7 +1183,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>102 行</td><td>15.9KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>22 ドキュメント, 平均2.32属性/ドキュメント</td><td>7.6KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>18 トリプル (both非空 100.0%)</td><td>12.4KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>102 行</td><td>15.9KB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>102 行 / 関係種別 18</td><td>15.9KB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>22 ドキュメント, 平均2.32属性/ドキュメント</td><td>7.6KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>18 トリプル (both非空 100.0%)</td><td>12.4KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1170,7 +1206,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>21,317,160 行</td><td>3.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>3,137,045 ドキュメント, 平均3.53属性/ドキュメント</td><td>1.4GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5,176,193 トリプル (both非空 100.0%)</td><td>5.8GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>21,317,160 行</td><td>3.6GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>21,317,160 行 / 関係種別 47</td><td>3.6GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>3,137,045 ドキュメント, 平均3.53属性/ドキュメント</td><td>1.4GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>5,176,193 トリプル (both非空 100.0%)</td><td>5.8GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1193,7 +1229,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>92,382,805 行</td><td>11.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>15,396,911 ドキュメント, 平均2.00属性/ドキュメント</td><td>2.8GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>15,433,164 トリプル (both非空 100.0%)</td><td>5.6GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>92,382,805 行</td><td>11.0GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>92,382,805 行 / 関係種別 29</td><td>11.0GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>15,396,911 ドキュメント, 平均2.00属性/ドキュメント</td><td>2.8GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>15,433,164 トリプル (both非空 100.0%)</td><td>5.6GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1216,7 +1252,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,962,186 行</td><td>242.6MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>124,540 ドキュメント, 平均5.14属性/ドキュメント</td><td>61.0MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>378,136 トリプル (both非空 100.0%)</td><td>342.2MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>1,962,186 行</td><td>242.6MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>1,962,186 行 / 関係種別 67</td><td>242.6MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>124,540 ドキュメント, 平均5.14属性/ドキュメント</td><td>61.0MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>378,136 トリプル (both非空 100.0%)</td><td>342.2MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1239,7 +1275,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>7,565 行</td><td>1.2MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>445 ドキュメント, 平均5.57属性/ドキュメント</td><td>273.8KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>424 トリプル (both非空 100.0%)</td><td>373.2KB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>7,565 行</td><td>1.2MB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>7,565 行 / 関係種別 20</td><td>1.2MB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>445 ドキュメント, 平均5.57属性/ドキュメント</td><td>273.8KB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>424 トリプル (both非空 100.0%)</td><td>373.2KB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1262,7 +1298,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>10,843,294,176 行</td><td>1.4TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>134,447,813 ドキュメント, 平均2.00属性/ドキュメント</td><td>33.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>153,731,587 トリプル (both非空 100.0%)</td><td>79.1GB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>10,843,294,176 行</td><td>1.4TB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>10,843,294,176 行 / 関係種別 143</td><td>1.4TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>134,447,813 ドキュメント, 平均2.00属性/ドキュメント</td><td>33.5GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>153,731,587 トリプル (both非空 100.0%)</td><td>79.1GB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1285,7 +1321,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>68,523,660,393 行</td><td>10.5TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,922,327,581 ドキュメント, 平均1.98属性/ドキュメント</td><td>1.5TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>17,795,603,394 トリプル (both非空 100.0%)</td><td>11.4TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>68,523,660,393 行</td><td>10.5TB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>68,523,633,663 行 / 関係種別 220</td><td>10.5TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>5,922,327,581 ドキュメント, 平均1.98属性/ドキュメント</td><td>1.5TB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>17,795,603,394 トリプル (both非空 100.0%)</td><td>11.4TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1308,7 +1344,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>20,943,011,009 行</td><td>3.0TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,517,557,077 ドキュメント, 平均5.88属性/ドキュメント</td><td>744.3GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,488,818,923 トリプル (both非空 100.0%)</td><td>25.1TB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>20,943,011,009 行</td><td>3.0TB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>20,941,245,779 行 / 関係種別 59,830</td><td>3.0TB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>1,517,557,077 ドキュメント, 平均5.88属性/ドキュメント</td><td>744.3GB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>3,488,818,923 トリプル (both非空 100.0%)</td><td>25.1TB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
@@ -1331,7 +1367,7 @@
       <div class="combo-grid">
         <div class="combo">
           <h4>パイプライン各段階の出力</h4>
-          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>6,647,624 行</td><td>1.1GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>598,075 ドキュメント, 平均2.33属性/ドキュメント</td><td>160.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,151,580 トリプル (both非空 100.0%)</td><td>661.4MB</td></tr></tbody></table>
+          <table class='stage-table'><thead><tr><th>段階</th><th>内容</th><th>サイズ</th></tr></thead><tbody><tr><td>01: TSV抽出 (data01)</td><td>6,647,624 行</td><td>1.1GB</td></tr><tr><td>02: graph/literal分割 (data02)</td><td>6,647,624 行 / 関係種別 56</td><td>1.1GB</td></tr><tr><td>03: ドキュメント集約 (data02 *.doc.tsv)</td><td>598,075 ドキュメント, 平均2.33属性/ドキュメント</td><td>160.6MB</td></tr><tr><td>04: 最終タグ付きトリプル (data03, 最終出力)</td><td>1,151,580 トリプル (both非空 100.0%)</td><td>661.4MB</td></tr></tbody></table>
         </div>
         <div class="combo">
           <h4>KGE用スプリット統計</h4>
